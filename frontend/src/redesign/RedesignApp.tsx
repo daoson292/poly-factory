@@ -13,6 +13,7 @@ import { AttendancePage } from './pages/AttendancePage';
 import { ProjectsPage } from './pages/ProjectsPage';
 import { TestingWorkspacePage, TestRunSplitViewPage } from './pages/TestingModule';
 import { TrainingPage } from './pages/TrainingPage';
+import { LeaderboardPage } from './pages/LeaderboardPage';
 import { PeoplePage } from './pages/PeoplePage';
 import { ProfilePage } from './pages/ProfilePage';
 import { AdminPage } from './pages/AdminPage';
@@ -84,6 +85,10 @@ const RouteSwitch: React.FC = () => {
   const runMatch = pathname.match(/^\/projects\/([^/]+)\/runs\/([^/]+)$/);
   const projMatch = pathname.match(/^\/projects\/([^/]+)$/);
 
+  const isHighRole =
+    currentUser.role === 'TEAM_LEAD' ||
+    currentUser.role === 'LAB_MANAGER' ||
+    currentUser.role === 'DEVELOPER';
   const canViewProjects = hasPermission('project.view.private');
   const canViewTesting =
     hasPermission('testing.run.execute') ||
@@ -144,8 +149,32 @@ const RouteSwitch: React.FC = () => {
     screen = <TrainingPage routeStage={3} />;
   } else if (pathname === '/training') {
     screen = <TrainingPage />;
+  } else if (pathname === '/leaderboard') {
+    screen = <LeaderboardPage />;
   } else if (pathname === '/people') {
-    screen = <PeoplePage />;
+    screen = isHighRole ? (
+      <PeoplePage />
+    ) : (
+      <div className={ui.page}>
+        <div className={ui.card}>
+          <EmptyState
+            icon={<Lock size={22} />}
+            title="Danh bạ nhân sự chỉ dành cho Quản lý"
+            description="Danh bạ nhân sự toàn xưởng chỉ dành cho Trưởng nhóm / Chủ nhiệm xưởng. Xem chi tiết đồng đội trong từng Dự án hoặc xem Bảng xếp hạng."
+            action={
+              <div className={ui.row}>
+                <Button variant="primary" onClick={() => navigate('/projects')}>
+                  Mở Dự án xưởng
+                </Button>
+                <Button variant="secondary" onClick={() => navigate('/leaderboard')}>
+                  Xem Bảng xếp hạng
+                </Button>
+              </div>
+            }
+          />
+        </div>
+      </div>
+    );
   } else if (pathname === '/profile') {
     screen = <ProfilePage />;
   } else if (pathname === '/admin') {

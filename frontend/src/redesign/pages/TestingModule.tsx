@@ -127,6 +127,7 @@ export const ProjectTestingTab: React.FC<{ projectId: string }> = ({ projectId }
   const {
     currentUser,
     users,
+    projects,
     testCases,
     testRuns,
     bugs,
@@ -171,6 +172,29 @@ export const ProjectTestingTab: React.FC<{ projectId: string }> = ({ projectId }
   const selectedBug: BugItem | null = projectBugs.find((b) => b.id === selectedBugId) || null;
   const isBugFixerSelf = selectedBug?.fixerEmail === currentUser.email;
   const canTriage = hasPermission('project.create') || currentUser.positions.includes('QA_QC');
+
+  const fixerOptions = useMemo(() => {
+    if (!selectedBug) return [];
+    const bugProject = projects.find((p) => p.id === selectedBug.projectId);
+    const base =
+      bugProject && bugProject.members.length > 0
+        ? bugProject.members.map((m) => ({ key: m.id, email: m.email, fullName: m.fullName }))
+        : users
+            .filter((u) => u.status === 'ACTIVE')
+            .map((u) => ({ key: u.id, email: u.email, fullName: u.fullName }));
+
+    if (selectedBug.fixerEmail && !base.some((o) => o.email === selectedBug.fixerEmail)) {
+      return [
+        ...base,
+        {
+          key: `current-${selectedBug.fixerEmail}`,
+          email: selectedBug.fixerEmail,
+          fullName: selectedBug.fixerName || selectedBug.fixerEmail,
+        },
+      ];
+    }
+    return base;
+  }, [projects, selectedBug, users]);
 
   const handleCreateBug = (e: React.FormEvent) => {
     e.preventDefault();
@@ -673,13 +697,11 @@ export const ProjectTestingTab: React.FC<{ projectId: string }> = ({ projectId }
                     onChange={(e) => triageBug(selectedBug.id, selectedBug.severity, e.target.value)}
                   >
                     <option value="">-- Chọn thành viên --</option>
-                    {users
-                      .filter((u) => u.status === 'ACTIVE')
-                      .map((u) => (
-                        <option key={u.id} value={u.email}>
-                          {u.fullName}
-                        </option>
-                      ))}
+                    {fixerOptions.map((opt) => (
+                      <option key={opt.key} value={opt.email}>
+                        {opt.fullName}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>

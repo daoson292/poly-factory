@@ -412,7 +412,7 @@ export const ContributionPanel: React.FC = () => {
         </span>
         <button
           type="button"
-          onClick={() => navigate(canViewAll ? '/people?tab=leaderboard' : '/profile?tab=achievements')}
+          onClick={() => navigate('/leaderboard')}
           style={{
             fontSize: 12,
             fontWeight: 500,
@@ -422,7 +422,7 @@ export const ContributionPanel: React.FC = () => {
             gap: 4,
           }}
         >
-          {canViewAll ? 'Mở thống kê nhân sự' : 'Xem hồ sơ đóng góp'} <ArrowRight size={13} />
+          Xem bảng xếp hạng đầy đủ <ArrowRight size={13} />
         </button>
       </div>
     </section>

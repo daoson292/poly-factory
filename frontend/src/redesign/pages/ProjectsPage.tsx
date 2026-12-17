@@ -11,14 +11,16 @@ import {
   GitPullRequest,
   Plus,
   RefreshCw,
+  Shield,
   ShieldCheck,
   XCircle,
 } from 'lucide-react';
 import { useRouter } from '../router/RouterContext';
 import { useAppStore } from '../store/AppStoreContext';
 import { POSITION_LABELS } from '../store/initialData';
-import { PositionKey, ProjectItem } from '../store/types';
-import { Badge, Button, Dialog, EmptyState, Tabs, cx } from '../components/Primitives';
+import { getRoleLabelVi } from '../store/level';
+import { AchievementRecord, PositionKey, ProjectItem } from '../store/types';
+import { Avatar, Badge, Button, Dialog, Drawer, EmptyState, Tabs, cx } from '../components/Primitives';
 import styles from './ProjectsPage.module.css';
 import ui from '../styles/ui.module.css';
 
@@ -35,6 +37,13 @@ function projStatusTone(st: ProjectItem['status']) {
   if (st === 'IN_PROGRESS') return 'primary' as const;
   if (st === 'REVIEWING') return 'warning' as const;
   return 'neutral' as const;
+}
+
+function memberAchievementIcon(cat: AchievementRecord['category']) {
+  if (cat === 'PROJECT') return <FolderKanban size={15} />;
+  if (cat === 'TESTING') return <FlaskConical size={15} />;
+  if (cat === 'LEADERSHIP') return <Shield size={15} />;
+  return <Award size={15} />;
 }
 
 export const ProjectsPage: React.FC<{ routeProjectId?: string }> = ({ routeProjectId }) => {
@@ -69,6 +78,7 @@ export const ProjectsPage: React.FC<{ routeProjectId?: string }> = ({ routeProje
   const [applyOpen, setApplyOpen] = useState(false);
   const [applyPos, setApplyPos] = useState<PositionKey>('FRONTEND');
   const [applyNote, setApplyNote] = useState('');
+  const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
 
   const canCreate = hasPermission('project.create');
 
@@ -138,6 +148,26 @@ export const ProjectsPage: React.FC<{ routeProjectId?: string }> = ({ routeProje
     if (gitFilter === 'COMMIT') return act.type === 'COMMIT';
     return true;
   });
+
+  const selectedMember = activeProject.members.find((m) => m.id === selectedMemberId) || null;
+  const selectedMemberGitStats = (() => {
+    if (!selectedMember) return { commits: 0, mergedPrs: 0, openPrs: 0 };
+    const ghLower = selectedMember.githubUsername?.trim().toLowerCase();
+    const nameLower = selectedMember.fullName.trim().toLowerCase();
+    let commits = 0;
+    let mergedPrs = 0;
+    let openPrs = 0;
+    for (const act of activeProject.githubActivities) {
+      const matched =
+        (ghLower && act.githubUsername.trim().toLowerCase() === ghLower) ||
+        act.authorName.trim().toLowerCase() === nameLower;
+      if (!matched) continue;
+      if (act.type === 'COMMIT') commits += 1;
+      else if (act.type === 'PR_MERGED') mergedPrs += 1;
+      else if (act.type === 'PR_OPEN') openPrs += 1;
+    }
+    return { commits, mergedPrs, openPrs };
+  })();
 
   // Release Gate conditions
   const criticalOpen = projectBugs.filter((b) => b.status !== 'CLOSED' && b.severity === 'CRITICAL').length;
@@ -572,6 +602,7 @@ export const ProjectsPage: React.FC<{ routeProjectId?: string }> = ({ routeProje
                         <th>Vị trí chuyên môn</th>
                         <th>Quyền Tester</th>
                         <th>Xác nhận bàn giao</th>
+                        <th></th>
                       </tr>
                     </thead>
                     <tbody>
@@ -611,6 +642,11 @@ export const ProjectsPage: React.FC<{ routeProjectId?: string }> = ({ routeProje
                                 {m.isDeliverableVerified ? 'Đạt' : 'Chưa xác nhận'}
                               </Badge>
                             )}
+                          </td>
+                          <td data-label="Chi tiết" style={{ textAlign: 'right' }}>
+                            <Button variant="ghost" size="sm" onClick={() => setSelectedMemberId(m.id)}>
+                              Xem chi tiết
+                            </Button>
                           </td>
                         </tr>
                       ))}
@@ -879,6 +915,130 @@ export const ProjectsPage: React.FC<{ routeProjectId?: string }> = ({ routeProje
           </div>
         </div>
       </Dialog>
+
+      {/* Project Member Detail Drawer */}
+      <Drawer
+        open={Boolean(selectedMember)}
+        onClose={() => setSelectedMemberId(null)}
+        title={selectedMember ? `Chi tiết thành viên dự án · ${selectedMember.fullName}` : 'Chi tiết thành viên dự án'}
+        footer={
+          <Button variant="secondary" onClick={() => setSelectedMemberId(null)}>
+            Đóng
+          </Button>
+        }
+      >
+        {selectedMember ? (
+          <div className={ui.stack}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <Avatar name={selectedMember.fullName} size="lg" />
+              <div style={{ minWidth: 0 }}>
+                <div className={ui.row} style={{ gap: 8 }}>
+                  <span style={{ fontSize: 16, fontWeight: 600 }}>{selectedMember.fullName}</span>
+                  {selectedMember.isLead ? <Badge tone="primary">Trưởng nhóm</Badge> : null}
+                </div>
+                <div style={{ fontSize: 12, color: 'var(--pf-text-muted)', marginTop: 2 }}>
+                  {selectedMember.email}
+                </div>
+                <div style={{ fontSize: 12, color: 'var(--pf-text-secondary)', marginTop: 3 }}>
+                  {selectedMember.role ? getRoleLabelVi(selectedMember.role) : 'Thành viên dự án'}
+                  {selectedMember.teamName ? ` · ${selectedMember.teamName}` : ''}
+                </div>
+              </div>
+            </div>
+
+            {/* Role, GitHub & Positions */}
+            <div className={ui.grid2} style={{ gap: 10 }}>
+              <div style={{ padding: 12, borderRadius: 8, background: 'var(--pf-surface-subtle)' }}>
+                <div style={{ fontSize: 11, color: 'var(--pf-text-muted)' }}>Vị trí trong dự án</div>
+                <div style={{ fontSize: 13, fontWeight: 600, marginTop: 3 }}>
+                  {POSITION_LABELS[selectedMember.position]}
+                </div>
+              </div>
+              <div style={{ padding: 12, borderRadius: 8, background: 'var(--pf-surface-subtle)' }}>
+                <div style={{ fontSize: 11, color: 'var(--pf-text-muted)' }}>GitHub</div>
+                <div className="pf-mono" style={{ fontSize: 13, fontWeight: 600, marginTop: 3 }}>
+                  {selectedMember.githubUsername ? `@${selectedMember.githubUsername}` : 'Chưa liên kết'}
+                </div>
+              </div>
+            </div>
+
+            <div className={ui.stackSm}>
+              <span className={ui.label}>Thẻ chuyên môn &amp; Trạng thái dự án</span>
+              <div className={ui.row} style={{ gap: 6 }}>
+                {(selectedMember.positions && selectedMember.positions.length > 0
+                  ? selectedMember.positions
+                  : [selectedMember.position]
+                ).map((pos) => (
+                  <Badge key={pos} tone={pos === 'QA_QC' ? 'warning' : 'primary'}>
+                    {POSITION_LABELS[pos]}
+                  </Badge>
+                ))}
+              </div>
+              <div className={ui.row} style={{ gap: 6 }}>
+                <Badge tone={selectedMember.canTest ? 'success' : 'neutral'}>
+                  {selectedMember.canTest ? 'Có quyền Tester' : 'Chưa cấp quyền Test'}
+                </Badge>
+                <Badge tone={selectedMember.isDeliverableVerified ? 'success' : 'warning'}>
+                  {selectedMember.isDeliverableVerified ? 'Đã xác nhận bàn giao' : 'Chờ xác nhận bàn giao'}
+                </Badge>
+              </div>
+            </div>
+
+            {/* Contributions inside THIS project */}
+            <div className={ui.stackSm}>
+              <span className={ui.label}>Đóng góp trong dự án {activeProject.code}</span>
+              <div className={ui.grid3} style={{ gap: 10 }}>
+                <div style={{ padding: 12, borderRadius: 8, background: 'var(--pf-surface-subtle)' }}>
+                  <div style={{ fontSize: 11, color: 'var(--pf-text-muted)' }}>Commits</div>
+                  <div className="pf-mono" style={{ fontSize: 18, fontWeight: 700, marginTop: 2 }}>
+                    {selectedMemberGitStats.commits}
+                  </div>
+                </div>
+                <div style={{ padding: 12, borderRadius: 8, background: 'var(--pf-surface-subtle)' }}>
+                  <div style={{ fontSize: 11, color: 'var(--pf-text-muted)' }}>PR đã gộp</div>
+                  <div className="pf-mono" style={{ fontSize: 18, fontWeight: 700, marginTop: 2, color: 'var(--pf-success)' }}>
+                    {selectedMemberGitStats.mergedPrs}
+                  </div>
+                </div>
+                <div style={{ padding: 12, borderRadius: 8, background: 'var(--pf-surface-subtle)' }}>
+                  <div style={{ fontSize: 11, color: 'var(--pf-text-muted)' }}>PR đang mở</div>
+                  <div className="pf-mono" style={{ fontSize: 18, fontWeight: 700, marginTop: 2, color: 'var(--pf-primary)' }}>
+                    {selectedMemberGitStats.openPrs}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Achievements Badges */}
+            <div className={ui.stackSm}>
+              <span className={ui.label}>
+                Thẻ thành tựu ({selectedMember.achievements?.length ?? 0})
+              </span>
+              {!selectedMember.achievements || selectedMember.achievements.length === 0 ? (
+                <div style={{ fontSize: 13, color: 'var(--pf-text-muted)' }}>
+                  Chưa có thẻ thành tựu nào được ghi nhận.
+                </div>
+              ) : (
+                selectedMember.achievements.map((ach) => (
+                  <div key={ach.id} className={ui.card} style={{ padding: 12 }}>
+                    <div className={ui.rowBetween} style={{ marginBottom: 4 }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600 }}>
+                        <span style={{ color: 'var(--pf-primary)' }}>{memberAchievementIcon(ach.category)}</span>
+                        {ach.title}
+                      </span>
+                      {ach.projectCode ? <Badge tone="primary">{ach.projectCode}</Badge> : null}
+                    </div>
+                    <p style={{ fontSize: 12, color: 'var(--pf-text-secondary)' }}>{ach.detail}</p>
+                    <div style={{ fontSize: 11, color: 'var(--pf-text-faint)', marginTop: 4 }}>
+                      Ghi nhận ngày {ach.issuedDate}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        ) : null}
+      </Drawer>
     </div>
   );
 };

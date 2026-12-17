@@ -152,6 +152,11 @@ export interface ProjectItem {
     isLead: boolean;
     canTest: boolean;
     isDeliverableVerified: boolean;
+    teamName?: string;
+    role?: UserRole;
+    githubUsername?: string;
+    positions?: PositionKey[];
+    achievements?: AchievementRecord[];
   }[];
   applications: {
     id: string;
@@ -380,6 +385,7 @@ export interface WorkshopBroadcast {
   audienceType: BroadcastAudience;
   targetTeam?: string;
   targetUserIds?: string[];
+  targetUserNames?: string[];
   eventTimeOrDue?: string;
   location?: string;
   channels: DeliveryChannel[];

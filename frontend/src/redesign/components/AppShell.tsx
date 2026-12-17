@@ -12,6 +12,7 @@ import {
   FolderKanban,
   GraduationCap,
   Home,
+  Lock,
   LogOut,
   MapPin,
   Megaphone,
@@ -19,6 +20,7 @@ import {
   QrCode,
   Search,
   Shield,
+  Trophy,
   User,
   Users,
   X,
@@ -83,6 +85,12 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const [expandedBroadcastId, setExpandedBroadcastId] = useState<string | null>(null);
   const [bellHintDismissed, setBellHintDismissed] = useState(false);
   const prevBellCountRef = useRef<number>(0);
+
+  const isHighRole =
+    currentUser.role === 'TEAM_LEAD' ||
+    currentUser.role === 'LAB_MANAGER' ||
+    currentUser.role === 'DEVELOPER';
+  const isTrainee = currentUser.role === 'TRAINEE';
 
   const canViewProjects = hasPermission('project.view.private');
   const canViewTesting =
@@ -176,7 +184,12 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         ? [{ id: 'c-testing', label: 'Kiểm thử & Quản lý lỗi (Tester)', sub: 'Chạy Test Run Split-View và xử lý Bug theo luật 4 mắt', route: '/testing' }]
         : []),
       { id: 'c-training', label: 'Training nhập môn (Bậc 1 – 3)', sub: 'Trang bài tập theo từng bậc, duyệt mở khóa từng cấp', route: '/training' },
-      { id: 'c-people', label: 'Nhân sự & Danh bạ', sub: 'Lọc thành viên theo thẻ Tester/Dev và xem thẻ thành tựu', route: '/people' },
+      ...(!isTrainee
+        ? [{ id: 'c-leaderboard', label: 'Bảng xếp hạng & Đóng góp', sub: 'Top 5 vinh danh Commit, PR, Thành tựu và đóng góp cá nhân', route: '/leaderboard' }]
+        : []),
+      ...(isHighRole
+        ? [{ id: 'c-people', label: 'Nhân sự & Danh bạ', sub: 'Lọc thành viên theo thẻ Tester/Dev và xem thẻ thành tựu', route: '/people' }]
+        : []),
       { id: 'c-profile', label: 'Hồ sơ cá nhân & Thành tựu', sub: 'Thẻ chuyên môn, đóng góp dự án, chứng chỉ và kết nối Zalo', route: '/profile' },
       { id: 'c-verify', label: 'Trang tra cứu Chứng chỉ công khai', sub: 'Xem mẫu xác minh chứng chỉ PF-CERT-2026-0001', route: '/verify/PF-CERT-2026-0001' },
     ];
@@ -189,7 +202,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       });
     }
     return base;
-  }, [canAccessAdmin, canViewProjects, canViewTesting]);
+  }, [canAccessAdmin, canViewProjects, canViewTesting, isHighRole, isTrainee]);
 
   const filteredCommands = useMemo(() => {
     const q = stripVietnameseAccents(cmdQuery.trim());
@@ -205,6 +218,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     if (pathname.startsWith('/testing')) return 'testing';
     if (pathname.startsWith('/projects')) return 'projects';
     if (pathname.startsWith('/training')) return 'training';
+    if (pathname.startsWith('/leaderboard')) return 'leaderboard';
     if (pathname.startsWith('/people')) return 'people';
     if (pathname.startsWith('/profile')) return 'profile';
     if (pathname.startsWith('/admin')) return 'admin';
@@ -227,6 +241,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     if (pathname === '/training/lv2') return 'Training / Bậc 2';
     if (pathname === '/training/lv3') return 'Training / Bậc 3';
     if (pathname.startsWith('/training')) return 'Training nhập môn';
+    if (pathname.startsWith('/leaderboard')) return 'Bảng xếp hạng';
     if (pathname.startsWith('/people')) return 'Nhân sự & Danh bạ';
     if (pathname.startsWith('/profile')) return 'Hồ sơ cá nhân';
     if (pathname.startsWith('/admin')) return 'Quản trị & Báo cáo';
@@ -410,17 +425,49 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               <span className={styles.navCount}>Bậc {currentUser.trainingLevel}</span>
             </button>
 
-            <button
-              type="button"
-              className={cx(styles.navItem, activeNav === 'people' && styles.navItemActive)}
-              aria-current={activeNav === 'people' ? 'page' : undefined}
-              onClick={() => go('/people')}
-            >
-              <span className={styles.navItemLeft}>
-                <Users size={16} strokeWidth={1.8} />
-                <span>Nhân sự</span>
-              </span>
-            </button>
+            {isTrainee ? (
+              <button
+                type="button"
+                className={styles.navItem}
+                disabled
+                aria-disabled="true"
+                title="Hoàn thành Training & lên Thành viên chính thức để mở khóa Bảng xếp hạng"
+                aria-label="Bảng xếp hạng (khóa — hoàn thành Training & lên Thành viên chính thức để mở khóa)"
+                style={{ opacity: 0.55, cursor: 'not-allowed' }}
+              >
+                <span className={styles.navItemLeft}>
+                  <Trophy size={16} strokeWidth={1.8} />
+                  <span>Bảng xếp hạng</span>
+                </span>
+                <Lock size={13} aria-hidden="true" style={{ color: 'var(--pf-text-faint)' }} />
+              </button>
+            ) : (
+              <button
+                type="button"
+                className={cx(styles.navItem, activeNav === 'leaderboard' && styles.navItemActive)}
+                aria-current={activeNav === 'leaderboard' ? 'page' : undefined}
+                onClick={() => go('/leaderboard')}
+              >
+                <span className={styles.navItemLeft}>
+                  <Trophy size={16} strokeWidth={1.8} />
+                  <span>Bảng xếp hạng</span>
+                </span>
+              </button>
+            )}
+
+            {isHighRole ? (
+              <button
+                type="button"
+                className={cx(styles.navItem, activeNav === 'people' && styles.navItemActive)}
+                aria-current={activeNav === 'people' ? 'page' : undefined}
+                onClick={() => go('/people')}
+              >
+                <span className={styles.navItemLeft}>
+                  <Users size={16} strokeWidth={1.8} />
+                  <span>Nhân sự</span>
+                </span>
+              </button>
+            ) : null}
 
             <button
               type="button"

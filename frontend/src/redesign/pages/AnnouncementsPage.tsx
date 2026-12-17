@@ -236,6 +236,9 @@ export const AnnouncementsPage: React.FC = () => {
   const getAudienceLabel = (bc: WorkshopBroadcast) => {
     if (bc.audienceType === 'ALL') return 'Toàn xưởng';
     if (bc.audienceType === 'TEAM') return bc.targetTeam || 'Theo ban';
+    if (bc.targetUserNames && bc.targetUserNames.length > 0) {
+      return bc.targetUserNames.join(', ');
+    }
     const names = (bc.targetUserIds || [])
       .map((id) => users.find((u) => u.id === id)?.fullName)
       .filter(Boolean);

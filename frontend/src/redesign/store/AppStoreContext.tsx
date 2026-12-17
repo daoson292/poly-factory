@@ -318,6 +318,8 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (userObj.status === 'PENDING_ACTIVATION') return;
 
     const can = (n: string) => perms.includes(n);
+    const isHighRole =
+      userObj.role === 'TEAM_LEAD' || userObj.role === 'LAB_MANAGER' || userObj.role === 'DEVELOPER';
     const activeRange = contributionRangeRef.current;
     const tasks: Array<Promise<void>> = [
       api.get<RoomState>('/rooms/current').then(setRoom).catch(() => {}),
@@ -327,7 +329,6 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       api.get<AttendanceLogItem[]>('/attendance/my-logs').then(setAttendanceLogs).catch(() => {}),
       api.get<LeaveTicket[]>('/tickets').then(setTickets).catch(() => {}),
       api.get<TrainingTaskItem[]>('/training/stages').then(setTrainingTasks).catch(() => {}),
-      api.get<UserAccount[]>('/users').then(setUsers).catch(() => {}),
       api
         .get<ContributionStatsResponse>(`/stats/contributions?range=${activeRange}`)
         .then(setContributionStats)
@@ -337,6 +338,12 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         .then((res) => setCertificates(res.certificates || []))
         .catch(() => {}),
     ];
+
+    if (isHighRole) {
+      tasks.push(api.get<UserAccount[]>('/users').then(setUsers).catch(() => {}));
+    } else {
+      setUsers([]);
+    }
 
     if (can('training.task.review')) {
       tasks.push(api.get<TrainingSubmissionReview[]>('/training/reviews').then(setTrainingReviews).catch(() => {}));
