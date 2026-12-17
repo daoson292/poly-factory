@@ -1,5 +1,16 @@
-import React, { useMemo, useState } from 'react';
-import { Award, CheckCircle2, Code2, FlaskConical, FolderKanban, Shield, Trophy, Users } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowRight,
+  Award,
+  CheckCircle2,
+  Code2,
+  FlaskConical,
+  FolderKanban,
+  Lock,
+  Shield,
+  Trophy,
+  Users,
+} from 'lucide-react';
 import { useRouter } from '../router/RouterContext';
 import { useAppStore } from '../store/AppStoreContext';
 import { POSITION_LABELS } from '../store/initialData';
@@ -18,11 +29,24 @@ function achievementIcon(cat: AchievementRecord['category']) {
 }
 
 export const PeoplePage: React.FC = () => {
-  const { searchParams, setQueryParam } = useRouter();
+  const { navigate, searchParams, setQueryParam } = useRouter();
   const { currentUser, users, certificates, notify } = useAppStore();
 
+  const canViewAllStats =
+    currentUser.role === 'TEAM_LEAD' ||
+    currentUser.role === 'LAB_MANAGER' ||
+    currentUser.role === 'DEVELOPER';
+  const isTrainee = currentUser.role === 'TRAINEE';
+  const isMember = currentUser.role === 'MEMBER';
+
   const rawTab = searchParams.get('tab') || 'directory';
-  const activeTab = rawTab === 'leaderboard' ? 'leaderboard' : 'directory';
+  const activeTab = rawTab === 'leaderboard' && canViewAllStats ? 'leaderboard' : 'directory';
+
+  useEffect(() => {
+    if (!canViewAllStats && rawTab === 'leaderboard') {
+      setQueryParam('tab', 'directory');
+    }
+  }, [canViewAllStats, rawTab, setQueryParam]);
 
   // Role/Skill tag filter (Tester, All Dev, Frontend, Backend...) + Team + Availability
   const [roleTagFilter, setRoleTagFilter] = useState<'ALL' | 'QA_QC' | 'ALL_DEV' | PositionKey>('ALL');
@@ -94,15 +118,68 @@ export const PeoplePage: React.FC = () => {
         </div>
       </div>
 
-      <Tabs
-        ariaLabel="Phân mục nhân sự"
-        activeId={activeTab}
-        onChange={(id) => setQueryParam('tab', id)}
-        tabs={[
-          { id: 'directory', label: 'Danh bạ & Lọc thẻ chuyên môn', count: activeUsers.length },
-          { id: 'leaderboard', label: 'Thống kê Chuyên cần & Đóng góp' },
-        ]}
-      />
+      {canViewAllStats ? (
+        <Tabs
+          ariaLabel="Phân mục nhân sự"
+          activeId={activeTab}
+          onChange={(id) => setQueryParam('tab', id)}
+          tabs={[
+            { id: 'directory', label: 'Danh bạ & Lọc thẻ chuyên môn', count: activeUsers.length },
+            { id: 'leaderboard', label: 'Thống kê Chuyên cần & Đóng góp' },
+          ]}
+        />
+      ) : (
+        <div className={ui.rowBetween} style={{ borderBottom: '1px solid var(--pf-border)', gap: 12 }}>
+          <div className={ui.tablist} role="tablist" aria-label="Phân mục nhân sự" style={{ borderBottom: 'none' }}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={true}
+              className={ui.tab}
+              onClick={() => setQueryParam('tab', 'directory')}
+            >
+              <span>Danh bạ &amp; Lọc thẻ chuyên môn</span>
+              <span className={ui.tabCount}>{activeUsers.length}</span>
+            </button>
+            {isTrainee ? (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={false}
+                aria-disabled="true"
+                disabled
+                className={ui.tab}
+                style={{ opacity: 0.55, cursor: 'not-allowed' }}
+                title="Hoàn thành lộ trình Training và lên Thành viên chính thức để mở khóa Bảng xếp hạng"
+                aria-label="Hoàn thành lộ trình Training và lên Thành viên chính thức để mở khóa Bảng xếp hạng"
+              >
+                <Lock size={13} aria-hidden="true" />
+                <span>Thống kê &amp; Bảng xếp hạng 🔒</span>
+              </button>
+            ) : null}
+          </div>
+
+          {isMember ? (
+            <button
+              type="button"
+              onClick={() => navigate('/today')}
+              style={{
+                fontSize: 12,
+                fontWeight: 500,
+                color: 'var(--pf-primary)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+                padding: '6px 0',
+              }}
+            >
+              <Trophy size={13} />
+              <span>Xem Bảng vinh danh Top 5 tại Trang chủ</span>
+              <ArrowRight size={12} />
+            </button>
+          ) : null}
+        </div>
+      )}
 
       {activeTab === 'directory' ? (
         <div role="tabpanel" className={ui.stack}>
@@ -213,14 +290,16 @@ export const PeoplePage: React.FC = () => {
                     <tr>
                       <th>Thành viên</th>
                       <th>Thẻ chuyên môn</th>
-                      <th>Đóng góp & Thẻ thành tựu</th>
-                      <th>Chuyên cần</th>
+                      <th>{canViewAllStats ? 'Đóng góp & Thẻ thành tựu' : 'Thẻ thành tựu'}</th>
+                      {canViewAllStats ? <th>Chuyên cần</th> : null}
                       <th>Trạng thái</th>
                       <th></th>
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredDirectory.map((m) => (
+                    {filteredDirectory.map((m) => {
+                      const showMemberStats = canViewAllStats || m.id === currentUser.id;
+                      return (
                       <tr key={m.id}>
                         <td data-label="Thành viên">
                           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -243,14 +322,16 @@ export const PeoplePage: React.FC = () => {
                           </div>
                           <div style={{ fontSize: 11, color: 'var(--pf-text-muted)', marginTop: 4 }}>{m.teamName}</div>
                         </td>
-                        <td data-label="Thành tựu & Đóng góp">
-                          <div style={{ fontSize: 12, fontWeight: 500 }}>
-                            <span className="pf-mono">{m.stats?.completedProjectsCount ?? 0}</span> dự án ·{' '}
-                            <span className="pf-mono">{m.stats?.mergedPrCount ?? 0}</span> PR ·{' '}
-                            <span className="pf-mono">{(m.stats?.bugsFixedCount ?? 0) + (m.stats?.bugsVerifiedCount ?? 0)}</span> lỗi QA
-                          </div>
+                        <td data-label={canViewAllStats ? 'Thành tựu & Đóng góp' : 'Thẻ thành tựu'}>
+                          {showMemberStats ? (
+                            <div style={{ fontSize: 12, fontWeight: 500 }}>
+                              <span className="pf-mono">{m.stats?.completedProjectsCount ?? 0}</span> dự án ·{' '}
+                              <span className="pf-mono">{m.stats?.mergedPrCount ?? 0}</span> PR ·{' '}
+                              <span className="pf-mono">{(m.stats?.bugsFixedCount ?? 0) + (m.stats?.bugsVerifiedCount ?? 0)}</span> lỗi QA
+                            </div>
+                          ) : null}
                           {m.achievements.length > 0 ? (
-                            <div className={ui.row} style={{ gap: 4, marginTop: 5 }}>
+                            <div className={ui.row} style={{ gap: 4, marginTop: showMemberStats ? 5 : 0 }}>
                               {m.achievements.slice(0, 2).map((ach) => (
                                 <Badge key={ach.id} tone="neutral">
                                   <Award size={11} /> {ach.projectCode || ach.title}
@@ -262,11 +343,15 @@ export const PeoplePage: React.FC = () => {
                                 </span>
                               ) : null}
                             </div>
+                          ) : !showMemberStats ? (
+                            <span style={{ fontSize: 12, color: 'var(--pf-text-faint)' }}>Chưa có thẻ thành tựu</span>
                           ) : null}
                         </td>
-                        <td data-label="Chuyên cần" className="pf-mono">
-                          {formatPercentVi(m.attendanceRate)}
-                        </td>
+                        {canViewAllStats ? (
+                          <td data-label="Chuyên cần" className="pf-mono">
+                            {formatPercentVi(m.attendanceRate)}
+                          </td>
+                        ) : null}
                         <td data-label="Trạng thái">
                           {m.status === 'ALUMNI' ? (
                             <Badge tone="neutral">Cựu thành viên</Badge>
@@ -293,7 +378,8 @@ export const PeoplePage: React.FC = () => {
                           </div>
                         </td>
                       </tr>
-                    ))}
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -302,8 +388,8 @@ export const PeoplePage: React.FC = () => {
         </div>
       ) : null}
 
-      {/* Tab 2: Clean Attendance & Real Contribution Comparison (Zero EXP) */}
-      {activeTab === 'leaderboard' ? (
+      {/* Tab 2: Clean Attendance & Real Contribution Comparison (TEAM_LEAD+ only) */}
+      {canViewAllStats && activeTab === 'leaderboard' ? (
         <div role="tabpanel" className={ui.stack}>
           <div className={ui.segmented} role="group" aria-label="Chọn góc thống kê">
             <button
@@ -428,7 +514,7 @@ export const PeoplePage: React.FC = () => {
               <div>
                 <div style={{ fontSize: 16, fontWeight: 600 }}>{inspectUser.fullName}</div>
                 <div style={{ fontSize: 12, color: 'var(--pf-text-muted)' }}>
-                  {inspectUser.email} · {inspectUser.teamName}
+                  {getRoleLabelVi(inspectUser.role)} · {inspectUser.teamName}
                 </div>
                 <div className={ui.row} style={{ gap: 6, marginTop: 6 }}>
                   {inspectUser.positions.map((p) => (
@@ -436,24 +522,33 @@ export const PeoplePage: React.FC = () => {
                       {POSITION_LABELS[p]}
                     </Badge>
                   ))}
+                  {inspectUser.status === 'ALUMNI' ? (
+                    <Badge tone="neutral">Cựu thành viên</Badge>
+                  ) : (
+                    <Badge tone={inspectUser.isAvailable ? 'success' : 'neutral'}>
+                      {inspectUser.isAvailable ? 'Sẵn sàng' : 'Đang làm dự án'}
+                    </Badge>
+                  )}
                 </div>
               </div>
             </div>
 
-            <div className={ui.grid2} style={{ gap: 10 }}>
-              <div style={{ padding: 12, borderRadius: 8, background: 'var(--pf-surface-subtle)' }}>
-                <div style={{ fontSize: 11, color: 'var(--pf-text-muted)' }}>Dự án & Pull Request</div>
-                <div className="pf-mono" style={{ fontSize: 16, fontWeight: 600, marginTop: 2 }}>
-                  {inspectUser.stats?.completedProjectsCount ?? 0} dự án · {inspectUser.stats?.mergedPrCount ?? 0} PR
+            {canViewAllStats || inspectUser.id === currentUser.id ? (
+              <div className={ui.grid2} style={{ gap: 10 }}>
+                <div style={{ padding: 12, borderRadius: 8, background: 'var(--pf-surface-subtle)' }}>
+                  <div style={{ fontSize: 11, color: 'var(--pf-text-muted)' }}>Dự án &amp; Pull Request</div>
+                  <div className="pf-mono" style={{ fontSize: 16, fontWeight: 600, marginTop: 2 }}>
+                    {inspectUser.stats?.completedProjectsCount ?? 0} dự án · {inspectUser.stats?.mergedPrCount ?? 0} PR
+                  </div>
+                </div>
+                <div style={{ padding: 12, borderRadius: 8, background: 'var(--pf-surface-subtle)' }}>
+                  <div style={{ fontSize: 11, color: 'var(--pf-text-muted)' }}>Xử lý &amp; Kiểm thử lỗi</div>
+                  <div className="pf-mono" style={{ fontSize: 16, fontWeight: 600, marginTop: 2 }}>
+                    {inspectUser.stats?.bugsFixedCount ?? 0} sửa · {inspectUser.stats?.bugsVerifiedCount ?? 0} kiểm tra
+                  </div>
                 </div>
               </div>
-              <div style={{ padding: 12, borderRadius: 8, background: 'var(--pf-surface-subtle)' }}>
-                <div style={{ fontSize: 11, color: 'var(--pf-text-muted)' }}>Xử lý & Kiểm thử lỗi</div>
-                <div className="pf-mono" style={{ fontSize: 16, fontWeight: 600, marginTop: 2 }}>
-                  {inspectUser.stats?.bugsFixedCount ?? 0} sửa · {inspectUser.stats?.bugsVerifiedCount ?? 0} kiểm tra
-                </div>
-              </div>
-            </div>
+            ) : null}
 
             <div className={ui.stackSm}>
               <span className={ui.label}>Thẻ thành tựu đóng góp ({inspectUser.achievements.length})</span>

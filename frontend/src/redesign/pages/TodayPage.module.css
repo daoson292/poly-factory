@@ -1,0 +1,700 @@
+/* ==========================================================================
+   Today Page — Unified Role-Aware Home (Lark / Notion Style)
+   ========================================================================== */
+
+.metaLine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--pf-text-muted);
+}
+
+.roomPillBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--pf-border);
+  background: var(--pf-surface);
+  color: var(--pf-text);
+  font-size: 12px;
+  font-weight: 500;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.roomPillBtn:hover:not(:disabled) {
+  border-color: var(--pf-primary-border);
+  background: var(--pf-surface-subtle);
+}
+
+.roomPillBtn:disabled {
+  cursor: default;
+}
+
+.roomEditHint {
+  color: var(--pf-text-faint);
+  font-weight: 400;
+}
+
+/* Tier 1.5 — Unread Broadcast Preview Card & Leader Quick-Approval Strip */
+.tier15Stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.broadcastPreviewCard {
+  background: var(--pf-surface);
+  border: 1px solid var(--pf-primary-border);
+  border-left: 3px solid var(--pf-primary);
+  border-radius: var(--pf-radius-card);
+  box-shadow: var(--pf-shadow-card);
+  padding: 13px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.broadcastPreviewMain {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.broadcastPreviewTop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.broadcastPreviewTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--pf-text);
+}
+
+.broadcastPreviewText {
+  font-size: 13px;
+  color: var(--pf-text-secondary);
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.broadcastPreviewMeta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--pf-text-muted);
+  margin-top: 2px;
+}
+
+.broadcastPreviewActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.leaderStrip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 9px 14px;
+  border-radius: var(--pf-radius-control);
+  background: var(--pf-warning-soft);
+  border: 1px solid var(--pf-warning-border);
+  font-size: 12px;
+  color: var(--pf-text);
+}
+
+.leaderStripLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  color: var(--pf-warning);
+}
+
+.leaderStripActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.leaderStripPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--pf-radius-full);
+  background: var(--pf-surface);
+  border: 1px solid var(--pf-warning-border);
+  color: var(--pf-text);
+  font-size: 12px;
+  font-weight: 500;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.leaderStripPill:hover {
+  border-color: var(--pf-warning);
+  background: #fffdf7;
+}
+
+/* Main 2-Column Equal-Weight Grid */
+.mainGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.panelCard {
+  background: var(--pf-surface);
+  border: 1px solid var(--pf-border);
+  border-radius: var(--pf-radius-card);
+  box-shadow: var(--pf-shadow-card);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.panelBody {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Today's Shift Timeline */
+.timeline {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.timelineRow {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.railCol {
+  width: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  padding-top: 14px;
+}
+
+.railDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--pf-border-strong);
+  background: var(--pf-surface);
+  flex-shrink: 0;
+  z-index: 1;
+}
+
+.railDotNext {
+  border-color: var(--pf-primary);
+  background: var(--pf-primary);
+  box-shadow: 0 0 0 3px var(--pf-primary-soft);
+}
+
+.railDotAssigned {
+  border-color: var(--pf-warning);
+  background: var(--pf-warning);
+}
+
+.railLine {
+  width: 1.5px;
+  flex: 1;
+  background: var(--pf-border);
+  margin-top: 4px;
+  min-height: 20px;
+}
+
+.shiftCard {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--pf-border);
+  background: var(--pf-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.shiftCardNext {
+  background: var(--pf-primary-soft);
+  border-color: var(--pf-primary-border);
+}
+
+.shiftCardAssigned {
+  background: var(--pf-warning-soft);
+  border-color: var(--pf-warning-border);
+}
+
+.shiftTime {
+  font-family: var(--pf-font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pf-text);
+}
+
+.shiftMeta {
+  font-size: 12px;
+  color: var(--pf-text-secondary);
+}
+
+/* ==========================================================================
+   Right Panel — Trainee Training Deadline Panel
+   ========================================================================== */
+
+.lockedRankBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: var(--pf-radius-control);
+  border: 1px dashed var(--pf-border-strong);
+  background: var(--pf-surface-3);
+  color: var(--pf-text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: not-allowed;
+  opacity: 0.72;
+  white-space: nowrap;
+}
+
+.trainingBody {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+}
+
+.activeTaskCard {
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--pf-border);
+  background: var(--pf-surface-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.activeTaskTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--pf-text);
+  line-height: 1.4;
+}
+
+.assignmentMeta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: 12px;
+  color: var(--pf-text-secondary);
+}
+
+.countdownBox {
+  padding: 11px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--pf-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.countdownNormal {
+  background: var(--pf-success-soft);
+  border-color: var(--pf-success-border);
+  color: var(--pf-success);
+}
+
+.countdownUrgent {
+  background: var(--pf-warning-soft);
+  border-color: var(--pf-warning-border);
+  color: var(--pf-warning);
+}
+
+.countdownOverdue {
+  background: var(--pf-danger-soft);
+  border-color: var(--pf-danger-border);
+  color: var(--pf-danger);
+}
+
+.countdownLabel {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  opacity: 0.9;
+}
+
+.countdownValue {
+  font-family: var(--pf-font-mono);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.seqStripTitle {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pf-text-secondary);
+  margin-bottom: 6px;
+}
+
+.seqStrip {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.seqRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--pf-border);
+  background: var(--pf-surface);
+  font-size: 12px;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.seqRowClickable {
+  cursor: pointer;
+}
+
+.seqRowClickable:hover {
+  border-color: var(--pf-primary-border);
+  background: var(--pf-surface-subtle);
+}
+
+.seqRowActive {
+  border-color: var(--pf-primary-border);
+  background: var(--pf-primary-soft);
+}
+
+.seqRowLocked {
+  background: var(--pf-surface-subtle);
+  color: var(--pf-text-muted);
+}
+
+.seqStepNum {
+  font-family: var(--pf-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--pf-text-muted);
+  flex-shrink: 0;
+}
+
+.seqTaskName {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+  color: var(--pf-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.seqRowLocked .seqTaskName {
+  color: var(--pf-text-muted);
+}
+
+/* ==========================================================================
+   Right Panel — Member / Leader Contribution & Leaderboard Panel
+   ========================================================================== */
+
+.contribBody {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+}
+
+.personalStatsRow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.personalStatTile {
+  padding: 10px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--pf-border);
+  background: var(--pf-surface-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.personalStatLabel {
+  font-size: 11px;
+  color: var(--pf-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.personalStatVal {
+  font-family: var(--pf-font-mono);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--pf-text);
+  line-height: 1.25;
+}
+
+.personalStatSub {
+  font-size: 11px;
+  color: var(--pf-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.leaderboardList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.leaderboardRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--pf-border);
+  background: var(--pf-surface);
+}
+
+.leaderboardRowMe {
+  background: var(--pf-primary-soft);
+  border-color: var(--pf-primary-border);
+}
+
+.medalBadge {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--pf-font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.medal1 {
+  background: #fef3c7;
+  color: #b45309;
+  border: 1px solid #fcd34d;
+}
+
+.medal2 {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
+
+.medal3 {
+  background: #ffedd5;
+  color: #c2410c;
+  border: 1px solid #fdba74;
+}
+
+.medalOther {
+  background: var(--pf-surface-3);
+  color: var(--pf-text-muted);
+}
+
+.allMembersTableWrap {
+  border: 1px solid var(--pf-border);
+  border-radius: 9px;
+  overflow: auto;
+  max-height: 296px;
+}
+
+.compactTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.compactTable th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--pf-surface-subtle);
+  border-bottom: 1px solid var(--pf-border);
+  padding: 8px 10px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--pf-text-muted);
+  white-space: nowrap;
+}
+
+.compactTable td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--pf-border);
+  color: var(--pf-text);
+  white-space: nowrap;
+}
+
+.compactTable tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.compactTable tbody tr:hover td {
+  background: var(--pf-surface-subtle);
+}
+
+.sortThBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--pf-text-muted);
+  padding: 0;
+  white-space: nowrap;
+}
+
+.sortThBtn:hover,
+.sortThBtnActive {
+  color: var(--pf-primary);
+}
+
+/* Tier 3 — Compact Horizontal Summary Strip */
+.metricStrip {
+  background: var(--pf-surface);
+  border: 1px solid var(--pf-border);
+  border-radius: var(--pf-radius-card);
+  box-shadow: var(--pf-shadow-card);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.metricCell {
+  padding: 14px 18px;
+  border-right: 1px solid var(--pf-border);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.metricCell:last-child {
+  border-right: none;
+}
+
+.metricLabel {
+  font-size: 12px;
+  color: var(--pf-text-muted);
+}
+
+.metricValue {
+  font-family: var(--pf-font-mono);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--pf-text);
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.metricSub {
+  font-size: 12px;
+  color: var(--pf-text-secondary);
+}
+
+@media (max-width: 1023px) {
+  .mainGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .metricStrip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .metricCell:nth-child(2) {
+    border-right: none;
+  }
+
+  .metricCell:nth-child(1),
+  .metricCell:nth-child(2) {
+    border-bottom: 1px solid var(--pf-border);
+  }
+}
+
+@media (max-width: 640px) {
+  .broadcastPreviewCard {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .broadcastPreviewActions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .personalStatsRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .metricStrip {
+    grid-template-columns: 1fr;
+  }
+
+  .metricCell {
+    border-right: none;
+    border-bottom: 1px solid var(--pf-border);
+  }
+
+  .metricCell:last-child {
+    border-bottom: none;
+  }
+}

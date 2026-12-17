@@ -1,37 +1,61 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
+  BellRing,
   Calendar,
-  CheckCircle2,
-  ChevronRight,
+  Check,
+  ClipboardCheck,
   Clock,
   Flame,
-  Inbox,
+  GraduationCap,
+  MapPin,
   QrCode,
   Settings2,
 } from 'lucide-react';
 import { useRouter } from '../router/RouterContext';
 import { useAppStore } from '../store/AppStoreContext';
 import { formatPercentVi } from '../store/level';
-import { LeaveTicket, RoomStatusType } from '../store/types';
+import {
+  getPendingMandatoryBroadcast,
+  getTopUnreadPreviewBroadcast,
+} from '../store/training-and-notifications';
+import { BroadcastKind, LeaveTicket, RoomStatusType } from '../store/types';
 import { Badge, Button, Dialog, cx } from '../components/Primitives';
+import { TrainingDeadlinePanel } from '../components/TrainingDeadlinePanel';
+import { ContributionPanel } from '../components/ContributionPanel';
 import styles from './TodayPage.module.css';
 import ui from '../styles/ui.module.css';
+
+function broadcastKindMeta(kind: BroadcastKind): {
+  label: string;
+  tone: 'primary' | 'warning' | 'danger' | 'neutral';
+} {
+  switch (kind) {
+    case 'ROOM_CHANGE':
+      return { label: 'Đổi phòng / Khẩn', tone: 'danger' };
+    case 'TASK':
+      return { label: 'Nhiệm vụ', tone: 'warning' };
+    case 'EVENT':
+      return { label: 'Sự kiện', tone: 'primary' };
+    case 'REMINDER':
+    default:
+      return { label: 'Thông báo', tone: 'neutral' };
+  }
+}
 
 export const TodayPage: React.FC = () => {
   const { navigate, searchParams, setQueryParam } = useRouter();
   const {
     currentUser,
-    users,
     room,
     shifts,
     tickets,
-    bugs,
-    trainingTasks,
+    trainingReviews,
     broadcasts,
     hasPermission,
     updateRoomStatus,
     reviewLeaveTicket,
+    toggleBroadcastAck,
   } = useAppStore();
 
   const [roomModalOpen, setRoomModalOpen] = useState(false);
@@ -42,12 +66,14 @@ export const TodayPage: React.FC = () => {
   const [tempRoom, setTempRoom] = useState(room.temporaryRoom || 'P409');
   const [revertAt, setRevertAt] = useState(room.revertAt || '17:00 hôm nay');
   const [autoBroadcastRoom, setAutoBroadcastRoom] = useState(true);
+  const [ackingBroadcastId, setAckingBroadcastId] = useState<string | null>(null);
 
-  // Calm quick-review modal for leave tickets (replaces loud multi-button clutter)
+  // Calm quick-review modal for leave tickets
   const [reviewTicket, setReviewTicket] = useState<LeaveTicket | null>(null);
 
   const canManageRoom = hasPermission('room.status.update');
   const canReviewTicket = hasPermission('ticket.review');
+  const canReviewTraining = hasPermission('training.task.review');
   const canViewProjects = hasPermission('project.view.private');
   const canViewTesting =
     hasPermission('testing.run.execute') ||
@@ -60,38 +86,36 @@ export const TodayPage: React.FC = () => {
       shifts
         .filter((s) => s.dayKey === 'T7' && (s.isRegistered || s.isAssigned))
         .sort((a, b) => a.shiftNumber - b.shiftNumber),
-    [shifts]
+    [shifts],
   );
 
   const nextShift = myTodayShifts[0] || null;
-  const pendingTickets = tickets.filter((t) => t.status === 'PENDING');
-  const bugToVerify = canViewTesting
-    ? bugs.find((b) => b.status === 'RESOLVED' && b.fixerEmail !== currentUser.email)
-    : undefined;
-  const nextTrainingTask =
-    currentUser.role === 'TRAINEE' ? trainingTasks.find((t) => t.status !== 'APPROVED') : null;
-  const unackedBroadcast = broadcasts.find(
-    (bc) =>
-      !bc.acknowledgedByIds.includes(currentUser.id) &&
-      (bc.audienceType === 'ALL' ||
-        (bc.audienceType === 'TEAM' && bc.targetTeam === currentUser.teamName) ||
-        (bc.audienceType === 'USERS' && bc.targetUserIds?.includes(currentUser.id)))
+
+  const pendingTickets = useMemo(
+    () => (canReviewTicket ? tickets.filter((t) => t.status === 'PENDING') : []),
+    [canReviewTicket, tickets],
   );
 
-  // User rank among active members
-  const myRank = useMemo(() => {
-    const sorted = [...users]
-      .filter((u) => u.status === 'ACTIVE')
-      .sort((a, b) => b.attendanceRate - a.attendanceRate);
-    const idx = sorted.findIndex((u) => u.id === currentUser.id);
-    return idx >= 0 ? idx + 1 : sorted.length;
-  }, [users, currentUser.id]);
+  const pendingTrainingReviews = useMemo(
+    () => (canReviewTraining ? trainingReviews.filter((r) => r.status === 'PENDING') : []),
+    [canReviewTraining, trainingReviews],
+  );
 
-  const inboxCount =
-    (canReviewTicket ? pendingTickets.length : 0) +
-    (bugToVerify ? 1 : 0) +
-    (nextTrainingTask ? 1 : 0) +
-    (unackedBroadcast ? 1 : 0);
+  // Tier-2 Unread Broadcast Preview Card (only when no Tier-3 mandatory modal is pending)
+  const pendingMandatory = useMemo(
+    () => getPendingMandatoryBroadcast(broadcasts, currentUser),
+    [broadcasts, currentUser],
+  );
+
+  const topUnreadPreview = useMemo(
+    () => getTopUnreadPreviewBroadcast(broadcasts, currentUser),
+    [broadcasts, currentUser],
+  );
+
+  const showTier2Preview = Boolean(topUnreadPreview && !pendingMandatory);
+  const showLeaderStrip =
+    (canReviewTicket || canReviewTraining) &&
+    (pendingTickets.length > 0 || pendingTrainingReviews.length > 0);
 
   const openRoomDialog = () => {
     setRoomActionMode(
@@ -99,7 +123,7 @@ export const TodayPage: React.FC = () => {
         ? room.temporaryRoom
           ? 'OPEN_TEMP_ROOM'
           : 'OPEN_NORMAL'
-        : room.status
+        : room.status,
     );
     setNextNote(room.note);
     setTempRoom(room.temporaryRoom || 'P409');
@@ -126,9 +150,18 @@ export const TodayPage: React.FC = () => {
       nextNote,
       useTemp ? tempRoom : undefined,
       useTemp ? revertAt : undefined,
-      autoBroadcastRoom
+      autoBroadcastRoom,
     );
     setRoomModalOpen(false);
+  };
+
+  const handleAckPreview = async (broadcastId: string) => {
+    setAckingBroadcastId(broadcastId);
+    try {
+      await toggleBroadcastAck(broadcastId);
+    } finally {
+      setAckingBroadcastId(null);
+    }
   };
 
   const roomDotColor =
@@ -150,6 +183,11 @@ export const TodayPage: React.FC = () => {
       : room.status === 'EMERGENCY'
       ? `Phòng ${room.roomCode} sự cố khẩn`
       : `Phòng ${room.roomCode} đang đóng cửa`;
+
+  const completedProjectsCount = currentUser.stats?.completedProjectsCount ?? 0;
+  const mergedPrCount = currentUser.stats?.mergedPrCount ?? 0;
+  const qaBugCount =
+    (currentUser.stats?.bugsFixedCount ?? 0) + (currentUser.stats?.bugsVerifiedCount ?? 0);
 
   return (
     <div className={ui.page}>
@@ -193,6 +231,112 @@ export const TodayPage: React.FC = () => {
         </Button>
       </div>
 
+      {/* ====================================================================
+          TIER 1.5 — Unread Broadcast Preview Card & Leader Quick-Approval Strip
+          ==================================================================== */}
+      {showTier2Preview || showLeaderStrip ? (
+        <div className={styles.tier15Stack}>
+          {showTier2Preview && topUnreadPreview ? (
+            <section
+              className={styles.broadcastPreviewCard}
+              aria-label="Thông báo mới chưa xác nhận"
+            >
+              <div className={styles.broadcastPreviewMain}>
+                <div className={styles.broadcastPreviewTop}>
+                  <Badge tone={broadcastKindMeta(topUnreadPreview.current.kind).tone}>
+                    <BellRing size={11} />
+                    {broadcastKindMeta(topUnreadPreview.current.kind).label}
+                  </Badge>
+                  <Badge tone="primary">
+                    1/{topUnreadPreview.totalUnread} thông báo mới
+                  </Badge>
+                </div>
+
+                <div className={styles.broadcastPreviewTitle}>
+                  {topUnreadPreview.current.title}
+                </div>
+
+                <p className={styles.broadcastPreviewText}>
+                  {topUnreadPreview.current.content}
+                </p>
+
+                <div className={styles.broadcastPreviewMeta}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                    <Clock size={12} />
+                    {topUnreadPreview.current.eventTimeOrDue || topUnreadPreview.current.createdAt}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                    <MapPin size={12} />
+                    {topUnreadPreview.current.location || 'Xưởng P407'}
+                  </span>
+                </div>
+              </div>
+
+              <div className={styles.broadcastPreviewActions}>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  loading={ackingBroadcastId === topUnreadPreview.current.id}
+                  onClick={() => handleAckPreview(topUnreadPreview.current.id)}
+                >
+                  <Check size={13} />
+                  Đã nắm
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => navigate('/announcements')}
+                >
+                  Xem đầy đủ
+                </Button>
+              </div>
+            </section>
+          ) : null}
+
+          {showLeaderStrip ? (
+            <div className={styles.leaderStrip} role="region" aria-label="Nhắc duyệt nhanh cho Quản lý">
+              <span className={styles.leaderStripLabel}>
+                <ClipboardCheck size={14} aria-hidden="true" />
+                <span>Cần duyệt nhanh:</span>
+              </span>
+
+              <div className={styles.leaderStripActions}>
+                {pendingTickets.length > 0 ? (
+                  <button
+                    type="button"
+                    className={styles.leaderStripPill}
+                    onClick={() => setReviewTicket(pendingTickets[0])}
+                  >
+                    <span>
+                      <strong className="pf-mono">{pendingTickets.length}</strong> đơn nghỉ/muộn chờ duyệt
+                    </span>
+                    <ArrowRight size={12} style={{ color: 'var(--pf-warning)' }} />
+                  </button>
+                ) : null}
+
+                {pendingTrainingReviews.length > 0 ? (
+                  <button
+                    type="button"
+                    className={styles.leaderStripPill}
+                    onClick={() => navigate('/training?mode=review')}
+                  >
+                    <GraduationCap size={13} style={{ color: 'var(--pf-primary)' }} />
+                    <span>
+                      <strong className="pf-mono">{pendingTrainingReviews.length}</strong> bài Training chờ chấm
+                    </span>
+                    <ArrowRight size={12} style={{ color: 'var(--pf-warning)' }} />
+                  </button>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      {/* ====================================================================
+          TIER 2 — Main 2-Column Grid (Today's Shifts | Role-Aware Right Panel)
+          ==================================================================== */}
       <div className={styles.mainGrid}>
         {/* Left: Full Today's Schedule Timeline */}
         <section className={styles.panelCard}>
@@ -230,7 +374,7 @@ export const TodayPage: React.FC = () => {
                           className={cx(
                             styles.railDot,
                             isNext && styles.railDotNext,
-                            !isNext && s.isAssigned && styles.railDotAssigned
+                            !isNext && s.isAssigned && styles.railDotAssigned,
                           )}
                         />
                         {!isLast ? <span className={styles.railLine} /> : null}
@@ -240,7 +384,7 @@ export const TodayPage: React.FC = () => {
                         className={cx(
                           styles.shiftCard,
                           isNext && styles.shiftCardNext,
-                          !isNext && s.isAssigned && styles.shiftCardAssigned
+                          !isNext && s.isAssigned && styles.shiftCardAssigned,
                         )}
                       >
                         <div className={ui.rowBetween}>
@@ -309,138 +453,8 @@ export const TodayPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Right: Calm, Unified Action Inbox (Secondary Actions only — zero primary button spam!) */}
-        <section className={styles.panelCard}>
-          <div className={ui.cardHeader}>
-            <div className={ui.cardTitle}>
-              <Inbox size={16} style={{ color: 'var(--pf-text-secondary)' }} />
-              <span>Cần bạn xử lý</span>
-            </div>
-            <Badge tone={inboxCount > 0 ? 'primary' : 'neutral'}>{inboxCount} việc</Badge>
-          </div>
-
-          <div className={styles.panelBody}>
-            {inboxCount === 0 ? (
-              <div className={ui.emptyState} style={{ margin: 'auto' }}>
-                <CheckCircle2 size={24} style={{ color: 'var(--pf-success)' }} />
-                <div style={{ fontSize: 14, fontWeight: 600 }}>Mọi việc hôm nay đã gọn gàng</div>
-                <p style={{ fontSize: 13, color: 'var(--pf-text-muted)' }}>
-                  Không còn đơn xin phép, bài tập hay lỗi nào đang chờ bạn xử lý.
-                </p>
-              </div>
-            ) : (
-              <div className={styles.inboxList}>
-                {canReviewTicket
-                  ? pendingTickets.map((tk) => (
-                      <div key={tk.id} className={styles.inboxRow}>
-                        <div className={styles.inboxContent}>
-                          <div className={styles.inboxTag}>
-                            {tk.type === 'LEAVE' ? 'Đơn xin nghỉ' : 'Đơn đi muộn'}
-                          </div>
-                          <div className={styles.inboxTitle}>{tk.studentName}</div>
-                          <div className={styles.inboxSub}>
-                            {tk.shiftLabel} · {tk.reason}
-                          </div>
-                        </div>
-                        <Button variant="secondary" size="sm" onClick={() => setReviewTicket(tk)}>
-                          Xem & Duyệt
-                        </Button>
-                      </div>
-                    ))
-                  : null}
-
-                {nextTrainingTask ? (
-                  <div className={styles.inboxRow}>
-                    <div className={styles.inboxContent}>
-                      <div className={styles.inboxTag}>Training · Bậc {nextTrainingTask.level}</div>
-                      <div className={styles.inboxTitle}>{nextTrainingTask.title}</div>
-                      <div className={styles.inboxSub}>
-                        {nextTrainingTask.status === 'REJECTED'
-                          ? 'Người chấm yêu cầu bổ sung trước khi duyệt lại.'
-                          : 'Bài tập bắt buộc để xét lên Bậc tiếp theo.'}
-                      </div>
-                    </div>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => navigate(`/training/lv${currentUser.trainingLevel}`)}
-                    >
-                      Mở bài
-                    </Button>
-                  </div>
-                ) : null}
-
-                {unackedBroadcast ? (
-                  <div className={styles.inboxRow}>
-                    <div className={styles.inboxContent}>
-                      <div className={styles.inboxTag}>Thông báo &amp; Nhiệm vụ mới</div>
-                      <div className={styles.inboxTitle}>{unackedBroadcast.title}</div>
-                      <div className={styles.inboxSub}>
-                        {unackedBroadcast.eventTimeOrDue || unackedBroadcast.createdAt} ·{' '}
-                        {unackedBroadcast.location || 'Xưởng P407'}
-                      </div>
-                    </div>
-                    <Button variant="secondary" size="sm" onClick={() => navigate('/announcements')}>
-                      Mở Thông báo
-                    </Button>
-                  </div>
-                ) : null}
-
-                {bugToVerify ? (
-                  <div className={styles.inboxRow}>
-                    <div className={styles.inboxContent}>
-                      <div className={styles.inboxTag}>Kiểm thử · Luật 4 mắt</div>
-                      <div className={styles.inboxTitle}>
-                        Xác nhận đóng {bugToVerify.code}: {bugToVerify.title}
-                      </div>
-                      <div className={styles.inboxSub}>
-                        {bugToVerify.fixerName} đã sửa — cần thành viên khác kiểm tra lại.
-                      </div>
-                    </div>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => navigate(`/testing?project=${bugToVerify.projectId}`)}
-                    >
-                      Kiểm tra
-                    </Button>
-                  </div>
-                ) : null}
-              </div>
-            )}
-          </div>
-
-          <div className={ui.cardFooter}>
-            <span style={{ fontSize: 12, color: 'var(--pf-text-muted)' }}>
-              {canViewProjects || canViewTesting
-                ? 'Tự động gom đơn nghỉ, kiểm thử và bài tập đến hạn'
-                : 'Tự động gom đơn nghỉ và bài tập Training đến hạn'}
-            </span>
-            <button
-              type="button"
-              onClick={() =>
-                navigate(
-                  canReviewTicket
-                    ? '/attendance?tab=tickets'
-                    : canViewProjects
-                    ? '/projects'
-                    : `/training/lv${currentUser.trainingLevel}`
-                )
-              }
-              style={{
-                fontSize: 12,
-                fontWeight: 500,
-                color: 'var(--pf-primary)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 4,
-              }}
-            >
-              {canReviewTicket ? 'Quản lý đơn phép' : canViewProjects ? 'Xem dự án' : 'Vào trang Training'}{' '}
-              <ChevronRight size={13} />
-            </button>
-          </div>
-        </section>
+        {/* Right: Role-Aware Focus Panel (Trainee Deadlines vs Member/Leader Contributions) */}
+        {currentUser.role === 'TRAINEE' ? <TrainingDeadlinePanel /> : <ContributionPanel />}
       </div>
 
       {/* ====================================================================
@@ -463,17 +477,17 @@ export const TodayPage: React.FC = () => {
 
         {canViewProjects || canViewTesting ? (
           <div className={styles.metricCell}>
-            <span className={styles.metricLabel}>Đóng góp dự án & QA</span>
-            <span className={styles.metricValue}>{currentUser.stats?.completedProjectsCount ?? 0} dự án</span>
+            <span className={styles.metricLabel}>Đóng góp dự án &amp; QA</span>
+            <span className={styles.metricValue}>{completedProjectsCount} dự án</span>
             <span className={styles.metricSub}>
-              {currentUser.stats?.mergedPrCount ?? 0} PR · {(currentUser.stats?.bugsFixedCount ?? 0) + (currentUser.stats?.bugsVerifiedCount ?? 0)} lỗi xử lý/kiểm tra
+              {mergedPrCount} PR · {qaBugCount} lỗi xử lý/kiểm tra
             </span>
           </div>
         ) : (
           <div className={styles.metricCell}>
             <span className={styles.metricLabel}>Lộ trình Training</span>
             <span className={styles.metricValue}>Bậc {currentUser.trainingLevel} / 3</span>
-            <span className={styles.metricSub}>Hoàn thành để mở khóa Dự án & QA</span>
+            <span className={styles.metricSub}>Hoàn thành để mở khóa Dự án &amp; QA</span>
           </div>
         )}
 
@@ -495,7 +509,7 @@ export const TodayPage: React.FC = () => {
               width: 'fit-content',
             }}
           >
-            Xem hồ sơ & thành tựu <ArrowRight size={12} />
+            Xem hồ sơ &amp; thành tựu <ArrowRight size={12} />
           </button>
         </div>
       </section>
