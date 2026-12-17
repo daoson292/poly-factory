@@ -111,12 +111,20 @@ export class AnnouncementsService {
       }),
     ]);
 
+    const activeUserNameById = new Map(activeUsers.map((u) => [u.id, u.fullName]));
+
     const formatted = items.map((bc) => {
       const { eligibleCount, unackedUserNames } = this.computeAckStats(
         bc,
         activeUsers,
         canViewAckStats,
       );
+      const targetUserNames =
+        bc.audienceType === 'USERS'
+          ? bc.targetUserIds
+              .map((uid) => activeUserNameById.get(uid))
+              .filter((name): name is string => Boolean(name))
+          : undefined;
       return {
         id: bc.id,
         kind: bc.kind,
@@ -125,6 +133,7 @@ export class AnnouncementsService {
         audienceType: bc.audienceType,
         targetTeam: bc.targetTeam || undefined,
         targetUserIds: bc.targetUserIds,
+        ...(targetUserNames ? { targetUserNames } : {}),
         eventTimeOrDue: bc.eventTimeOrDue || undefined,
         location: bc.location || undefined,
         channels: bc.sendEmail ? ['WEB_ZALO_APP', 'EMAIL_FPT'] : ['WEB_ZALO_APP'],
@@ -223,6 +232,13 @@ export class AnnouncementsService {
     const unackedUserNames = recipients
       .filter((r) => !ackSet.has(r.id))
       .map((r) => r.fullName);
+    const recipientNameById = new Map(recipients.map((r) => [r.id, r.fullName]));
+    const targetUserNames =
+      bc.audienceType === 'USERS'
+        ? bc.targetUserIds
+            .map((uid) => recipientNameById.get(uid))
+            .filter((name): name is string => Boolean(name))
+        : undefined;
 
     const wsPayload = {
       id: bc.id,
@@ -232,6 +248,7 @@ export class AnnouncementsService {
       audienceType: bc.audienceType,
       targetTeam: bc.targetTeam || undefined,
       targetUserIds: bc.targetUserIds,
+      ...(targetUserNames ? { targetUserNames } : {}),
       eventTimeOrDue: bc.eventTimeOrDue || undefined,
       location: bc.location || undefined,
       channels: bc.sendEmail ? ['WEB_ZALO_APP', 'EMAIL_FPT'] : ['WEB_ZALO_APP'],

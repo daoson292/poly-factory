@@ -1,5 +1,5 @@
-import { Body, Controller, Get, Injectable, Module, NotFoundException, Param, Patch, Query } from '@nestjs/common';
-import { PositionKey } from '@prisma/client';
+import { Body, Controller, ForbiddenException, Get, Injectable, Module, NotFoundException, Param, Patch, Query } from '@nestjs/common';
+import { PositionKey, UserRole } from '@prisma/client';
 import { ArrayMinSize, IsArray, IsBoolean, IsEnum, IsOptional, IsString, Matches, MinLength } from 'class-validator';
 import { AuditService } from '../../common/common.module';
 import { CurrentUser, RequestUser, RequirePerm } from '../../common/decorators/auth.decorators';
@@ -32,6 +32,8 @@ class UpdateNotificationPrefsDto {
   emailAlertEnabled!: boolean;
 }
 
+const HIGH_ROLES: ReadonlySet<UserRole> = new Set<UserRole>(['TEAM_LEAD', 'LAB_MANAGER', 'DEVELOPER']);
+
 @Injectable()
 export class UsersService {
   constructor(
@@ -40,6 +42,10 @@ export class UsersService {
   ) {}
 
   async listUsers(viewer: RequestUser, query: { skill?: string; team?: string; available?: string; q?: string }) {
+    if (!HIGH_ROLES.has(viewer.role)) {
+      throw new ForbiddenException('Chỉ Trưởng nhóm / Chủ nhiệm xưởng mới có quyền xem danh sách nhân sự toàn xưởng.');
+    }
+
     const users = await this.prisma.user.findMany({
       include: { achievements: true },
       orderBy: [{ attendanceRate: 'desc' }, { fullName: 'asc' }],
@@ -93,6 +99,22 @@ export class UsersService {
   }
 
   async getMemberAchievements(viewer: RequestUser, id: string) {
+    if (viewer.id !== id && !HIGH_ROLES.has(viewer.role)) {
+      if (viewer.role !== 'MEMBER') {
+        throw new ForbiddenException('Bạn chỉ có thể xem thông tin thành viên trong cùng dự án.');
+      }
+      const sharedMembership = await this.prisma.projectMember.findFirst({
+        where: {
+          userId: id,
+          project: { members: { some: { userId: viewer.id } } },
+        },
+        select: { id: true },
+      });
+      if (!sharedMembership) {
+        throw new ForbiddenException('Bạn chỉ có thể xem thông tin thành viên trong cùng dự án.');
+      }
+    }
+
     const user = await this.prisma.user.findUnique({
       where: { id },
       include: {

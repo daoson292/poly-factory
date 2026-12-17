@@ -320,6 +320,63 @@ describe('AnnouncementsService — unified notifications & 3-tier broadcast sync
     assert.equal(memberList.length, 1);
     assert.equal(memberList[0].eligibleCount, 2);
     assert.equal(memberList[0].unackedUserNames, undefined);
+    assert.equal(memberList[0].targetUserNames, undefined);
+  });
+
+  it('listBroadcasts & createBroadcast resolve targetUserNames when audienceType is USERS', async () => {
+    const createdAt = new Date('2026-12-17T10:00:00.000Z');
+    const mockBroadcasts = [
+      {
+        id: 'bc-users',
+        kind: 'TASK',
+        title: 'Hoan thien module bao cao',
+        content: 'Hai ban phoi hop fix bug trong hom nay.',
+        audienceType: 'USERS',
+        targetTeam: null,
+        targetUserIds: ['u-mem2', 'u-mem1', 'u-missing'],
+        eventTimeOrDue: null,
+        location: null,
+        sendEmail: false,
+        requireAckModal: false,
+        createdById: 'u-lead',
+        createdBy: { fullName: 'Nguyen Truong Ca' },
+        createdAt,
+        acks: [{ userId: 'u-lead' }],
+      },
+    ];
+
+    const memberMocks = createMocks({
+      permissions: { 'room.status.update': false, 'schedule.assign': false },
+    });
+    memberMocks.prisma.workshopBroadcast.findMany = async () => mockBroadcasts;
+    const memberService = new AnnouncementsService(
+      memberMocks.prisma,
+      memberMocks.auditService,
+      memberMocks.realtime,
+      memberMocks.mailService,
+    );
+    const list = await memberService.listBroadcasts(makeUser({ id: 'u-mem1', role: 'MEMBER' }), {});
+    assert.equal(list.length, 1);
+    assert.deepEqual(list[0].targetUserNames, ['Le Frontend', 'Tran Thanh Vien']);
+
+    const leaderMocks = createMocks();
+    const leaderService = new AnnouncementsService(
+      leaderMocks.prisma,
+      leaderMocks.auditService,
+      leaderMocks.realtime,
+      leaderMocks.mailService,
+    );
+    const created = await leaderService.createBroadcast(makeUser(), {
+      kind: 'TASK',
+      title: 'Kiem tra tich hop',
+      content: 'Thuc hien kiem tra tich hop truoc 17h.',
+      audienceType: 'USERS',
+      targetUserIds: ['u-mem1', 'u-mem2'],
+    });
+    assert.deepEqual(created.targetUserNames, ['Tran Thanh Vien', 'Le Frontend']);
+    const bcEvent = leaderMocks.calls.emitToAll.find((e) => e.event === 'broadcast:new');
+    assert.ok(bcEvent);
+    assert.deepEqual(bcEvent.payload.targetUserNames, ['Tran Thanh Vien', 'Le Frontend']);
   });
 
   it('listNotifications exposes broadcastId on linked notifications and undefined on personal ones', async () => {

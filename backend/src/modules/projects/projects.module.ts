@@ -243,7 +243,7 @@ export class ProjectsService {
     const projects = await this.prisma.project.findMany({
       include: {
         lead: true,
-        members: { include: { user: true } },
+        members: { include: { user: { include: { achievements: true } } } },
         applications: { include: { user: true }, orderBy: { createdAt: 'desc' } },
         githubActivities: { include: { matchedUser: true }, orderBy: { occurredAt: 'desc' } },
       },
@@ -280,6 +280,20 @@ export class ProjectsService {
           canTest: m.canTest,
           isDeliverableVerified: m.isDeliverableVerified,
           joinedAt: formatDateVi(m.joinedAt),
+          teamName: m.user.teamName,
+          role: m.user.role,
+          githubUsername: m.user.githubUsername || undefined,
+          positions: m.user.positions,
+          achievements: [...m.user.achievements]
+            .sort((a, b) => b.issuedDate.getTime() - a.issuedDate.getTime())
+            .map((a) => ({
+              id: a.id,
+              title: a.title,
+              category: a.category,
+              projectCode: a.projectCode || undefined,
+              issuedDate: formatDateVi(a.issuedDate),
+              detail: a.detail,
+            })),
         })),
         applications: p.applications.map((a) => ({
           id: a.id,
