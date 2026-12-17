@@ -1,0 +1,119 @@
+.container {
+  background: var(--pf-surface);
+  border: 1px solid var(--pf-border);
+  border-radius: var(--pf-radius-lg, 12px);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  height: 640px;
+  box-shadow: var(--pf-shadow-sm);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--pf-space-14, 14px);
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.titleArea {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--pf-text);
+  font-family: var(--pf-font-mono);
+  letter-spacing: -0.02em;
+}
+
+.btnGroup {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btnAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: var(--pf-radius-xs, 6px);
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all var(--pf-duration-fast, 120ms);
+}
+
+.btnInfo {
+  background: var(--pf-success-soft);
+  color: var(--pf-success);
+  border-color: var(--pf-success);
+}
+
+.btnWarn {
+  background: var(--pf-warning-soft);
+  color: var(--pf-warning);
+  border-color: var(--pf-warning);
+}
+
+.btnError {
+  background: var(--pf-danger-soft);
+  color: var(--pf-danger);
+  border-color: var(--pf-danger);
+}
+
+.btnClear {
+  background: var(--pf-surface-2);
+  color: var(--pf-text-secondary);
+  border-color: var(--pf-border);
+}
+
+.terminalBox {
+  flex: 1;
+  background: var(--pf-surface-sunken);
+  border: 1px solid var(--pf-border);
+  border-radius: var(--pf-radius-md, 10px);
+  padding: 16px;
+  font-family: var(--pf-font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-y: auto;
+  color: var(--pf-text);
+}
+
+.emptyText {
+  color: var(--pf-text-faint);
+  font-style: italic;
+}
+
+.logRow {
+  display: flex;
+  gap: 10px;
+  font-family: var(--pf-font-mono);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 2px;
+}
+
+.timestamp {
+  color: var(--pf-text-muted);
+  flex-shrink: 0;
+}
+
+.levelTag {
+  font-weight: 700;
+  flex-shrink: 0;
+  width: 48px;
+}
+
+.logMsg {
+  color: var(--pf-text);
+  word-break: break-all;
+}

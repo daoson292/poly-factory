@@ -1,0 +1,181 @@
+.container {
+  background: var(--pf-surface);
+  border-radius: var(--pf-radius-lg, 12px);
+  border: 1px solid var(--pf-border);
+  padding: 24px;
+  box-shadow: var(--pf-shadow-sm);
+}
+
+.header {
+  margin-bottom: var(--pf-space-20, 20px);
+}
+
+.title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--pf-text);
+  letter-spacing: var(--pf-tracking-h3, -0.02em);
+}
+
+.desc {
+  margin: var(--pf-space-4, 4px) 0 0 0;
+  font-size: 13px;
+  color: var(--pf-text-muted);
+}
+
+.tabsNav {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid var(--pf-border);
+  padding-bottom: 12px;
+  margin-bottom: 20px;
+  overflow-x: auto;
+}
+
+.tabBtn {
+  padding: 8px 14px;
+  border-radius: var(--pf-radius-control, 9px);
+  border: 1px solid var(--pf-border);
+  background: var(--pf-surface-2);
+  color: var(--pf-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all var(--pf-duration-fast, 120ms);
+}
+
+.tabBtn:hover {
+  border-color: var(--pf-border-strong);
+  color: var(--pf-text);
+}
+
+.tabBtnActive {
+  background: var(--pf-primary);
+  color: var(--pf-on-primary, #ffffff);
+  border-color: var(--pf-primary);
+  font-weight: 700;
+}
+
+.matrixGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.nodeCard {
+  border-radius: var(--pf-radius-sm, 8px);
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  border: 1px solid var(--pf-border);
+  transition: all var(--pf-duration-fast, 120ms);
+}
+
+.nodeGranted {
+  background: var(--pf-success-soft);
+  border-color: var(--pf-success);
+}
+
+.nodeRevoked {
+  background: var(--pf-danger-soft);
+  border-color: var(--pf-danger);
+}
+
+.nodeDefault {
+  background: var(--pf-surface-2);
+}
+
+.nodeText {
+  font-family: var(--pf-font-mono);
+  color: var(--pf-text);
+  font-weight: 600;
+  font-size: 11px;
+}
+
+.btnActionGroup {
+  display: flex;
+  gap: 4px;
+}
+
+.btnNode {
+  padding: 3px 8px;
+  border-radius: var(--pf-radius-xs, 6px);
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+  transition: all var(--pf-duration-fast, 120ms);
+}
+
+.btnGrantActive {
+  background: var(--pf-success);
+  color: #ffffff;
+}
+
+.btnGrantInactive {
+  background: var(--pf-surface-3);
+  color: var(--pf-text-muted);
+  border-color: var(--pf-border);
+}
+
+.btnRevokeActive {
+  background: var(--pf-danger);
+  color: #ffffff;
+}
+
+.btnRevokeInactive {
+  background: var(--pf-surface-3);
+  color: var(--pf-text-muted);
+  border-color: var(--pf-border);
+}
+
+.customNodeSection {
+  border-top: 1px solid var(--pf-border);
+  padding-top: var(--pf-space-16, 16px);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.customInput {
+  flex: 1;
+  min-width: 240px;
+  padding: 8px 12px;
+  border-radius: var(--pf-radius-control, 9px);
+  border: 1px solid var(--pf-border-strong);
+  background: var(--pf-surface);
+  color: var(--pf-text);
+  font-size: 12px;
+  font-family: var(--pf-font-mono);
+}
+
+.customInput:focus {
+  outline: none;
+  border-color: var(--pf-primary);
+  box-shadow: 0 0 0 2px var(--pf-focus-ring);
+}
+
+.addBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 16px;
+  border-radius: var(--pf-radius-control, 9px);
+  border: none;
+  background: var(--pf-primary);
+  color: var(--pf-on-primary, #ffffff);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--pf-duration-fast, 120ms);
+}
+
+.addBtn:hover {
+  background: var(--pf-primary-hover);
+}

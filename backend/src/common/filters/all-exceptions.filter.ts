@@ -1,7 +1,7 @@
 import {
-  ExceptionFilter,
-  Catch,
   ArgumentsHost,
+  Catch,
+  ExceptionFilter,
   HttpException,
   HttpStatus,
   Logger,
@@ -10,7 +10,7 @@ import { Request, Response } from 'express';
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
-  private readonly logger = new Logger('AllExceptionsFilter');
+  private readonly logger = new Logger(AllExceptionsFilter.name);
 
   catch(exception: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
@@ -18,8 +18,8 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const request = ctx.getRequest<Request>();
 
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
-    let message = 'Internal server error';
-    let errorCode = 'E-polyfactory-500';
+    let message = 'Đã xảy ra lỗi hệ thống, vui lòng thử lại.';
+    let details: unknown;
 
     if (exception instanceof HttpException) {
       status = exception.getStatus();
@@ -27,23 +27,24 @@ export class AllExceptionsFilter implements ExceptionFilter {
       if (typeof res === 'string') {
         message = res;
       } else if (typeof res === 'object' && res !== null) {
-        message = (res as any).message || message;
-        errorCode = (res as any).errorCode || errorCode;
+        const obj = res as Record<string, unknown>;
+        if (Array.isArray(obj.message)) {
+          message = String(obj.message[0]);
+          details = obj.message;
+        } else if (typeof obj.message === 'string') {
+          message = obj.message;
+        }
       }
     } else if (exception instanceof Error) {
-      message = exception.message;
+      this.logger.error(`[${request.method} ${request.url}] ${exception.message}`, exception.stack);
     }
-
-    this.logger.error(
-      `[ERROR] ${request.method} ${request.url} - Status: ${status} - Error: ${message}`,
-    );
 
     response.status(status).json({
       statusCode: status,
-      errorCode,
-      message,
-      timestamp: new Date().toISOString(),
       path: request.url,
+      timestamp: new Date().toISOString(),
+      message,
+      ...(details ? { details } : {}),
     });
   }
 }

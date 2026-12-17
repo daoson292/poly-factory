@@ -1,6 +1,15 @@
 import React, { useState } from 'react';
 import { AvatarWithFrame } from './AvatarWithFrame';
 import { Position } from '../../types';
+import styles from './HallOfFameLeaderboardPage.module.css';
+import {
+  Trophy,
+  Calendar,
+  GitBranch,
+  Bug,
+  Crown,
+  Medal
+} from 'lucide-react';
 
 export interface LeaderboardEntry {
   rank: number;
@@ -40,59 +49,54 @@ export const HallOfFameLeaderboardPage: React.FC<HallOfFameLeaderboardPageProps>
   const restList = currentList.filter(e => e.rank > 3);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-      <div style={{ textAlign: 'center' }}>
-        <h2 style={{ margin: '0 0 6px 0', fontSize: '24px', color: '#f59e0b', fontWeight: 'bold' }}>
-          🏛️ Bục Vinh Danh Bảng Xếp Hạng Tháng (Hall of Fame)
+    <div className={styles.container}>
+      <div className={styles.header}>
+        <h2 className={styles.headerTitle}>
+          <Trophy size={24} strokeWidth={1.8} color="var(--pf-medal-gold)" />
+          <span>Bục Vinh Danh Bảng Xếp Hạng Tháng (Hall of Fame)</span>
         </h2>
-        <p style={{ margin: 0, fontSize: '13px', color: '#9ca3af' }}>
+        <p className={styles.headerDesc}>
           Vinh danh các cá nhân xuất sắc nhất trên 3 chiến tuyến: Chuyên Cần, GitHub và Săn Bug QA.
         </p>
       </div>
 
       {/* Track Selector */}
-      <div style={{ display: 'flex', justifyContent: 'center', gap: '10px' }}>
+      <div className={styles.trackSelector}>
         <button
           onClick={() => setActiveTrack('ATTENDANCE')}
-          style={{ padding: '8px 18px', borderRadius: '20px', border: 'none', backgroundColor: activeTrack === 'ATTENDANCE' ? '#f97316' : '#1f2937', color: '#fff', fontSize: '13px', fontWeight: 'bold', cursor: 'pointer' }}
+          className={`${styles.trackBtn} ${activeTrack === 'ATTENDANCE' ? styles.trackBtnActive : ''}`}
         >
-          📅 Top Chuyên Cần
+          <Calendar size={15} strokeWidth={1.8} />
+          <span>Top Chuyên Cần</span>
         </button>
         <button
           onClick={() => setActiveTrack('GITHUB')}
-          style={{ padding: '8px 18px', borderRadius: '20px', border: 'none', backgroundColor: activeTrack === 'GITHUB' ? '#f97316' : '#1f2937', color: '#fff', fontSize: '13px', fontWeight: 'bold', cursor: 'pointer' }}
+          className={`${styles.trackBtn} ${activeTrack === 'GITHUB' ? styles.trackBtnActive : ''}`}
         >
-          🐙 Top Commit & PR
+          <GitBranch size={15} strokeWidth={1.8} />
+          <span>Top Commit & PR</span>
         </button>
         <button
           onClick={() => setActiveTrack('QA')}
-          style={{ padding: '8px 18px', borderRadius: '20px', border: 'none', backgroundColor: activeTrack === 'QA' ? '#f97316' : '#1f2937', color: '#fff', fontSize: '13px', fontWeight: 'bold', cursor: 'pointer' }}
+          className={`${styles.trackBtn} ${activeTrack === 'QA' ? styles.trackBtnActive : ''}`}
         >
-          🐛 Top Săn Bug & QA
+          <Bug size={15} strokeWidth={1.8} />
+          <span>Top Săn Bug & QA</span>
         </button>
       </div>
 
       {/* Podium for Top 1, 2, 3 */}
-      <div style={{
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'flex-end',
-        gap: '16px',
-        padding: '30px 10px 10px 10px',
-        backgroundColor: '#111827',
-        borderRadius: '16px',
-        border: '1px solid #1f2937'
-      }}>
+      <div className={styles.podiumContainer}>
         {/* Rank 2 (Silver) */}
         {top2 && (
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '130px' }}>
-            <span style={{ fontSize: '20px', marginBottom: '6px' }}>🥈</span>
+          <div className={styles.podiumCol}>
+            <Medal size={20} strokeWidth={1.8} color="var(--pf-medal-silver)" style={{ marginBottom: 6 }} />
             <AvatarWithFrame name={top2.fullName} frameUrl={top2.frameUrl} size={64} />
-            <div style={{ fontWeight: 'bold', fontSize: '13px', color: top2.nameColor || '#cbd5e1', marginTop: '8px', textAlign: 'center' }}>
+            <div className={styles.podiumName} style={{ color: top2.nameColor }}>
               {top2.fullName}
             </div>
-            <div style={{ fontSize: '11px', color: '#9ca3af' }}>{top2.metricValue} {top2.metricLabel}</div>
-            <div style={{ width: '100%', height: '80px', backgroundColor: '#334155', borderRadius: '8px 8px 0 0', marginTop: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#cbd5e1', fontWeight: 'bold', fontSize: '22px' }}>
+            <div className={styles.podiumMetric}>{top2.metricValue} {top2.metricLabel}</div>
+            <div className={`${styles.podiumPillar} ${styles.pillarSilver}`}>
               2
             </div>
           </div>
@@ -100,14 +104,16 @@ export const HallOfFameLeaderboardPage: React.FC<HallOfFameLeaderboardPageProps>
 
         {/* Rank 1 (Gold) */}
         {top1 && (
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '150px' }}>
-            <span style={{ fontSize: '28px', marginBottom: '6px' }}>👑</span>
+          <div className={styles.podiumCol} style={{ width: 150 }}>
+            <Crown size={26} strokeWidth={1.8} color="var(--pf-medal-gold)" style={{ marginBottom: 6 }} />
             <AvatarWithFrame name={top1.fullName} frameUrl={top1.frameUrl} size={84} />
-            <div style={{ fontWeight: 'bold', fontSize: '15px', color: top1.nameColor || '#f59e0b', marginTop: '8px', textAlign: 'center' }}>
+            <div className={styles.podiumName} style={{ color: top1.nameColor, fontSize: 15 }}>
               {top1.fullName}
             </div>
-            <div style={{ fontSize: '12px', color: '#10b981', fontWeight: 'bold' }}>{top1.metricValue} {top1.metricLabel}</div>
-            <div style={{ width: '100%', height: '120px', backgroundColor: '#b45309', borderRadius: '8px 8px 0 0', marginTop: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fef3c7', fontWeight: 'bold', fontSize: '28px', boxShadow: '0 -4px 20px rgba(245, 158, 11, 0.4)' }}>
+            <div className={styles.podiumMetric} style={{ color: 'var(--pf-success)', fontWeight: 700 }}>
+              {top1.metricValue} {top1.metricLabel}
+            </div>
+            <div className={`${styles.podiumPillar} ${styles.pillarGold}`}>
               1
             </div>
           </div>
@@ -115,14 +121,14 @@ export const HallOfFameLeaderboardPage: React.FC<HallOfFameLeaderboardPageProps>
 
         {/* Rank 3 (Bronze) */}
         {top3 && (
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '130px' }}>
-            <span style={{ fontSize: '20px', marginBottom: '6px' }}>🥉</span>
+          <div className={styles.podiumCol}>
+            <Medal size={20} strokeWidth={1.8} color="var(--pf-medal-bronze)" style={{ marginBottom: 6 }} />
             <AvatarWithFrame name={top3.fullName} frameUrl={top3.frameUrl} size={64} />
-            <div style={{ fontWeight: 'bold', fontSize: '13px', color: top3.nameColor || '#cbd5e1', marginTop: '8px', textAlign: 'center' }}>
+            <div className={styles.podiumName} style={{ color: top3.nameColor }}>
               {top3.fullName}
             </div>
-            <div style={{ fontSize: '11px', color: '#9ca3af' }}>{top3.metricValue} {top3.metricLabel}</div>
-            <div style={{ width: '100%', height: '60px', backgroundColor: '#78350f', borderRadius: '8px 8px 0 0', marginTop: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fed7aa', fontWeight: 'bold', fontSize: '20px' }}>
+            <div className={styles.podiumMetric}>{top3.metricValue} {top3.metricLabel}</div>
+            <div className={`${styles.podiumPillar} ${styles.pillarBronze}`}>
               3
             </div>
           </div>
@@ -131,27 +137,29 @@ export const HallOfFameLeaderboardPage: React.FC<HallOfFameLeaderboardPageProps>
 
       {/* Rest of Leaderboard Table (Ranks 4+) */}
       {restList.length > 0 && (
-        <div style={{ backgroundColor: '#111827', borderRadius: '12px', border: '1px solid #1f2937', padding: '16px' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
+        <div className={styles.tableCard}>
+          <table className={styles.table}>
             <thead>
-              <tr style={{ borderBottom: '1px solid #334155', color: '#9ca3af' }}>
-                <th style={{ padding: '8px' }}>Hạng</th>
-                <th style={{ padding: '8px' }}>Thành Viên</th>
-                <th style={{ padding: '8px' }}>Công Pháp</th>
-                <th style={{ padding: '8px' }}>Thành Tích</th>
+              <tr>
+                <th style={{ width: 60 }}>Hạng</th>
+                <th>Thành Viên</th>
+                <th>Vị trí chuyên môn</th>
+                <th>Thành Tích</th>
               </tr>
             </thead>
             <tbody>
               {restList.map((entry) => (
-                <tr key={entry.userId} style={{ borderBottom: '1px solid #1f2937' }}>
-                  <td style={{ padding: '8px', fontWeight: 'bold', color: '#cbd5e1' }}>#{entry.rank}</td>
-                  <td style={{ padding: '8px', fontWeight: '600', color: entry.nameColor || '#ffffff' }}>{entry.fullName}</td>
-                  <td style={{ padding: '8px' }}>
-                    <span style={{ backgroundColor: '#1e3a8a', color: '#93c5fd', padding: '2px 6px', borderRadius: '4px', fontSize: '11px' }}>
+                <tr key={entry.userId}>
+                  <td className={styles.rankNumber}>#{entry.rank}</td>
+                  <td style={{ fontWeight: 600, color: entry.nameColor || 'var(--pf-text)' }}>
+                    {entry.fullName}
+                  </td>
+                  <td>
+                    <span className={styles.posPill}>
                       {entry.position}
                     </span>
                   </td>
-                  <td style={{ padding: '8px', color: '#10b981', fontWeight: 'bold' }}>
+                  <td className={styles.metricVal}>
                     {entry.metricValue} {entry.metricLabel}
                   </td>
                 </tr>

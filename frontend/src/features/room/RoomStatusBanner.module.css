@@ -1,0 +1,149 @@
+.card {
+  min-width: 0;
+  border: 1px solid var(--pf-border);
+  border-radius: var(--pf-radius-xl, 16px);
+  background: var(--pf-surface);
+  box-shadow: var(--pf-shadow-sm);
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 17px 18px 13px;
+  border-bottom: 1px solid var(--pf-border);
+}
+
+.cardTitle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--pf-text);
+  margin: 0;
+}
+
+.cardTitleIcon {
+  color: var(--pf-text-faint);
+  display: inline-flex;
+}
+
+.liveDot {
+  position: relative;
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pf-success);
+  margin-right: 4px;
+}
+
+.liveDot::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border: 1px solid var(--pf-success);
+  border-radius: 50%;
+  opacity: 0.45;
+  animation: pulse 2.4s var(--pf-ease-default, cubic-bezier(0.2, 0.8, 0.2, 1)) infinite;
+}
+
+.liveDot.warning {
+  background: var(--pf-warning);
+}
+
+.liveDot.warning::after {
+  border-color: var(--pf-warning);
+}
+
+.liveDot.danger {
+  background: var(--pf-danger);
+}
+
+.liveDot.danger::after {
+  border-color: var(--pf-danger);
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(0.9);
+    opacity: 0.3;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 0.65;
+  }
+}
+
+.roomBody {
+  padding: 13px 16px 14px;
+}
+
+.roomTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 3px;
+}
+
+.roomName {
+  font-family: var(--pf-font-mono);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  color: var(--pf-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.roomPlace {
+  color: var(--pf-text-muted);
+  font-size: 11px;
+}
+
+.roomNote {
+  margin-top: 9px;
+  padding: 8px 9px;
+  border-radius: var(--pf-radius-sm, 8px);
+  background: var(--pf-surface-2);
+  color: var(--pf-text-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.roomFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--pf-text-faint);
+  font-size: 11px;
+}
+
+.revertTime {
+  margin-top: 6px;
+  font-size: 10.5px;
+  color: var(--pf-warning);
+  font-family: var(--pf-font-mono);
+}
+
+.roomActions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+@media (max-width: 640px) {
+  .roomBody {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .cardHead {
+    padding: 14px 14px 11px;
+  }
+}

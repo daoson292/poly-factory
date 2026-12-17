@@ -1,0 +1,44 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pf-space-6);
+  width: 100%;
+}
+
+.labelRow {
+  display: flex;
+  align-items: center;
+  gap: var(--pf-space-4);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pf-text);
+  line-height: 1.35;
+}
+
+.required {
+  color: var(--pf-danger);
+  font-weight: 700;
+}
+
+.controlWrapper {
+  width: 100%;
+}
+
+.hint {
+  font-size: 11px;
+  color: var(--pf-text-muted);
+  line-height: 1.45;
+}
+
+.error {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pf-space-4);
+  font-size: 11px;
+  color: var(--pf-danger);
+  line-height: 1.45;
+}
+
+.errorIcon {
+  flex-shrink: 0;
+}

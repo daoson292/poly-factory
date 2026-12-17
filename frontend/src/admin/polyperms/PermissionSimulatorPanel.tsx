@@ -1,4 +1,11 @@
 import React, { useState } from 'react';
+import styles from './PermissionSimulatorPanel.module.css';
+import {
+  FlaskConical,
+  CheckCircle2,
+  XCircle,
+  Play
+} from 'lucide-react';
 
 interface SimulationStep {
   stepNumber: number;
@@ -34,21 +41,37 @@ export const PermissionSimulatorPanel: React.FC<PermissionSimulatorPanelProps> =
     setIsSimulating(false);
   };
 
+  const getStepResultBadgeStyle = (res: string) => {
+    switch (res) {
+      case 'MATCHED':
+        return { backgroundColor: 'var(--pf-primary)', color: '#ffffff' };
+      case 'PASS':
+        return { backgroundColor: 'var(--pf-success-soft)', color: 'var(--pf-success)' };
+      case 'FAIL':
+        return { backgroundColor: 'var(--pf-danger-soft)', color: 'var(--pf-danger)' };
+      default:
+        return { backgroundColor: 'var(--pf-surface-3)', color: 'var(--pf-text-muted)' };
+    }
+  };
+
   return (
-    <div style={{ backgroundColor: '#0f172a', borderRadius: '12px', border: '1px solid #1e293b', padding: '24px' }}>
-      <h3 style={{ margin: '0 0 6px 0', fontSize: '18px', color: '#ffffff' }}>🧪 Khung Thử Quyền Động (7-Step Simulator)</h3>
-      <p style={{ margin: '0 0 20px 0', fontSize: '13px', color: '#94a3b8' }}>
+    <div className={styles.container}>
+      <h3 className={styles.headerTitle}>
+        <FlaskConical size={20} strokeWidth={1.8} color="var(--pf-primary)" />
+        <span>Khung Thử Quyền Động (7-Step Simulator)</span>
+      </h3>
+      <p className={styles.headerDesc}>
         Kiểm tra và giải trình nguồn gốc quyền của bất kỳ thành viên nào theo thuật toán 7 bước PolyPerms.
       </p>
 
-      <form onSubmit={handleSimulate} style={{ display: 'flex', gap: '10px', marginBottom: '24px', flexWrap: 'wrap' }}>
+      <form onSubmit={handleSimulate} className={styles.form}>
         <input
           type="email"
           required
           placeholder="Email thành viên: sondao@fpt.edu.vn"
           value={userEmail}
           onChange={(e) => setUserEmail(e.target.value)}
-          style={{ flex: 1, minWidth: '220px', padding: '10px 14px', borderRadius: '6px', border: '1px solid #334155', backgroundColor: '#1e293b', color: '#fff', fontSize: '13px' }}
+          className={styles.inputEmail}
         />
         <input
           type="text"
@@ -56,14 +79,15 @@ export const PermissionSimulatorPanel: React.FC<PermissionSimulatorPanelProps> =
           placeholder="Node quyền: attendance.close"
           value={permissionNode}
           onChange={(e) => setPermissionNode(e.target.value)}
-          style={{ flex: 1, minWidth: '180px', padding: '10px 14px', borderRadius: '6px', border: '1px solid #334155', backgroundColor: '#1e293b', color: '#fff', fontSize: '13px', fontFamily: 'monospace' }}
+          className={styles.inputNode}
         />
         <button
           type="submit"
           disabled={isSimulating}
-          style={{ padding: '10px 20px', backgroundColor: '#f97316', color: '#ffffff', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer', fontSize: '13px' }}
+          className={styles.submitBtn}
         >
-          {isSimulating ? 'Đang tính toán...' : 'Thử Quyền Ngay'}
+          <Play size={14} strokeWidth={1.8} />
+          <span>{isSimulating ? 'Đang tính toán...' : 'Thử Quyền Ngay'}</span>
         </button>
       </form>
 
@@ -71,70 +95,58 @@ export const PermissionSimulatorPanel: React.FC<PermissionSimulatorPanelProps> =
       {result && (
         <div>
           {/* Final Verdict Banner */}
-          <div style={{
-            backgroundColor: result.hasPermission ? '#064e3b' : '#451a1a',
-            border: `1px solid ${result.hasPermission ? '#059669' : '#ef4444'}`,
-            borderRadius: '8px',
-            padding: '16px',
-            marginBottom: '20px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between'
-          }}>
+          <div
+            className={`${styles.verdictBanner} ${
+              result.hasPermission ? styles.verdictAllowed : styles.verdictDenied
+            }`}
+          >
             <div>
-              <div style={{ fontSize: '15px', fontWeight: 'bold', color: result.hasPermission ? '#6ee7b7' : '#fca5a5' }}>
-                KẾT QUẢ: {result.hasPermission ? '✅ ĐƯỢC PHÉP THỰC HIỆN' : '⛔ BỊ TỪ CHỐI QUYỀN'}
+              <div
+                className={styles.verdictTitle}
+                style={{ color: result.hasPermission ? 'var(--pf-success)' : 'var(--pf-danger)' }}
+              >
+                {result.hasPermission ? (
+                  <>
+                    <CheckCircle2 size={18} strokeWidth={1.8} />
+                    <span>KẾT QUẢ: ĐƯỢC PHÉP THỰC HIỆN</span>
+                  </>
+                ) : (
+                  <>
+                    <XCircle size={18} strokeWidth={1.8} />
+                    <span>KẾT QUẢ: BỊ TỪ CHỐI QUYỀN</span>
+                  </>
+                )}
               </div>
-              <div style={{ fontSize: '13px', color: '#cbd5e1', marginTop: '4px' }}>
+              <div className={styles.verdictReason}>
                 {result.reason} (Chốt tại Bước {result.finalStepMatched})
               </div>
             </div>
           </div>
 
-          {/* 7 Steps Detail Table */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          {/* 7 Steps Detail List */}
+          <div className={styles.stepsList}>
             {result.steps.map((st) => (
-              <div
-                key={st.stepNumber}
-                style={{
-                  backgroundColor: '#1e293b',
-                  borderRadius: '6px',
-                  padding: '12px 16px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  fontSize: '13px'
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <span style={{
-                    width: '24px',
-                    height: '24px',
-                    borderRadius: '50%',
-                    backgroundColor: st.result === 'MATCHED' ? '#f97316' : '#334155',
-                    color: '#ffffff',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: '11px',
-                    fontWeight: 'bold'
-                  }}>
+              <div key={st.stepNumber} className={styles.stepCard}>
+                <div className={styles.stepLeft}>
+                  <span
+                    className={styles.stepNumberCircle}
+                    style={{
+                      backgroundColor: st.result === 'MATCHED' ? 'var(--pf-primary)' : 'var(--pf-surface-3)',
+                      color: st.result === 'MATCHED' ? '#ffffff' : 'var(--pf-text-secondary)'
+                    }}
+                  >
                     {st.stepNumber}
                   </span>
                   <div>
-                    <div style={{ fontWeight: '600', color: '#ffffff' }}>{st.stepName}</div>
-                    <div style={{ fontSize: '11px', color: '#94a3b8' }}>{st.detail}</div>
+                    <div className={styles.stepName}>{st.stepName}</div>
+                    <div className={styles.stepDetail}>{st.detail}</div>
                   </div>
                 </div>
 
-                <span style={{
-                  fontSize: '11px',
-                  fontWeight: 'bold',
-                  padding: '2px 8px',
-                  borderRadius: '4px',
-                  backgroundColor: st.result === 'MATCHED' ? '#f97316' : st.result === 'PASS' ? '#064e3b' : '#374151',
-                  color: st.result === 'MATCHED' ? '#ffffff' : st.result === 'PASS' ? '#6ee7b7' : '#94a3b8'
-                }}>
+                <span
+                  className={styles.stepResultBadge}
+                  style={getStepResultBadgeStyle(st.result)}
+                >
                   {st.result}
                 </span>
               </div>

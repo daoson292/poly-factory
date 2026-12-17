@@ -1,5 +1,15 @@
 import React, { useState } from 'react';
 import { TestCaseItem } from '../../types';
+import styles from './TestRunExecutionSplitView.module.css';
+import {
+  FlaskConical,
+  Lock,
+  Bug,
+  Check,
+  X,
+  Ban,
+  SkipForward
+} from 'lucide-react';
 
 export type ResultStatus = 'UNTESTED' | 'PASSED' | 'FAILED' | 'BLOCKED' | 'SKIPPED';
 
@@ -51,28 +61,46 @@ export const TestRunExecutionSplitView: React.FC<TestRunExecutionSplitViewProps>
     }
   };
 
-  const getStatusColor = (s: ResultStatus) => {
+  const getStatusBadgeStyle = (s: ResultStatus) => {
     switch (s) {
       case 'PASSED':
-        return '#10b981';
+        return { backgroundColor: 'var(--pf-success-soft)', color: 'var(--pf-success)', border: '1px solid var(--pf-success)' };
       case 'FAILED':
-        return '#ef4444';
+        return { backgroundColor: 'var(--pf-danger-soft)', color: 'var(--pf-danger)', border: '1px solid var(--pf-danger)' };
       case 'BLOCKED':
-        return '#f59e0b';
+        return { backgroundColor: 'var(--pf-warning-soft)', color: 'var(--pf-warning)', border: '1px solid var(--pf-warning)' };
       case 'SKIPPED':
-        return '#6b7280';
+        return { backgroundColor: 'var(--pf-surface-3)', color: 'var(--pf-text-muted)', border: '1px solid var(--pf-border)' };
       default:
-        return '#3b82f6';
+        return { backgroundColor: 'var(--pf-info-soft)', color: 'var(--pf-info)', border: '1px solid var(--pf-info)' };
+    }
+  };
+
+  const getCaseItemBorderStyle = (s: ResultStatus) => {
+    switch (s) {
+      case 'PASSED':
+        return '3px solid var(--pf-success)';
+      case 'FAILED':
+        return '3px solid var(--pf-danger)';
+      case 'BLOCKED':
+        return '3px solid var(--pf-warning)';
+      case 'SKIPPED':
+        return '3px solid var(--pf-text-faint)';
+      default:
+        return '3px solid var(--pf-info)';
     }
   };
 
   return (
-    <div style={{ backgroundColor: '#111827', borderRadius: '12px', border: '1px solid #1f2937', padding: '20px', display: 'flex', flexDirection: 'column', height: '680px' }}>
+    <div className={styles.container}>
       {/* Top Header & Progress */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '10px' }}>
-        <div>
-          <h3 style={{ margin: 0, fontSize: '17px', color: '#ffffff' }}>🧪 {testRunTitle}</h3>
-          <span style={{ fontSize: '12px', color: '#9ca3af' }}>
+      <div className={styles.header}>
+        <div className={styles.titleGroup}>
+          <div className={styles.titleRow}>
+            <FlaskConical size={18} strokeWidth={1.8} color="var(--pf-primary)" />
+            <h3>{testRunTitle}</h3>
+          </div>
+          <span className={styles.subtitle}>
             Tiến độ: {executed}/{total} ({progressPercent}%) • Pass: {passed} • Fail: {failed}
           </span>
         </div>
@@ -80,109 +108,84 @@ export const TestRunExecutionSplitView: React.FC<TestRunExecutionSplitViewProps>
         <button
           onClick={onCloseTestRun}
           disabled={progressPercent < 100}
-          style={{
-            padding: '8px 16px',
-            backgroundColor: progressPercent === 100 ? '#10b981' : '#374151',
-            color: '#ffffff',
-            border: 'none',
-            borderRadius: '6px',
-            fontSize: '13px',
-            fontWeight: 'bold',
-            cursor: progressPercent === 100 ? 'pointer' : 'not-allowed'
-          }}
+          className={`${styles.closeRunBtn} ${progressPercent === 100 ? styles.closeRunBtnComplete : styles.closeRunBtnDisabled}`}
         >
-          {progressPercent === 100 ? '🔒 Khóa Sổ Đợt Kiểm Thử (+15 EXP)' : `Chưa hoàn thành (${progressPercent}%)`}
+          <Lock size={14} strokeWidth={1.8} />
+          <span>
+            {progressPercent === 100 ? 'Khóa Sổ Đợt Kiểm Thử (+15 EXP)' : `Chưa hoàn thành (${progressPercent}%)`}
+          </span>
         </button>
       </div>
 
       {/* Progress Bar */}
-      <div style={{ width: '100%', height: '6px', backgroundColor: '#1f2937', borderRadius: '3px', marginBottom: '16px', overflow: 'hidden' }}>
-        <div style={{ width: `${progressPercent}%`, height: '100%', backgroundColor: '#10b981', transition: 'width 0.3s ease' }} />
+      <div className={styles.progressBarTrack}>
+        <div className={styles.progressBarFill} style={{ width: `${progressPercent}%` }} />
       </div>
 
       {/* Split-View Layout */}
-      <div style={{ display: 'flex', flex: 1, gap: '16px', minHeight: 0 }}>
+      <div className={styles.splitView}>
         {/* Left Column: Test Cases Checklist */}
-        <div style={{ width: '320px', backgroundColor: '#1e293b', borderRadius: '8px', padding: '12px', display: 'flex', flexDirection: 'column' }}>
+        <div className={styles.leftCol}>
           {/* Filter pills */}
-          <div style={{ display: 'flex', gap: '4px', marginBottom: '10px', overflowX: 'auto', paddingBottom: '4px' }}>
+          <div className={styles.filterPills}>
             {(['ALL', 'UNTESTED', 'PASSED', 'FAILED'] as const).map((st) => (
               <button
                 key={st}
                 onClick={() => setFilter(st)}
-                style={{
-                  padding: '3px 8px',
-                  borderRadius: '4px',
-                  border: 'none',
-                  backgroundColor: filter === st ? '#f97316' : '#0f172a',
-                  color: '#ffffff',
-                  fontSize: '11px',
-                  cursor: 'pointer'
-                }}
+                className={`${styles.pillBtn} ${filter === st ? styles.pillBtnActive : ''}`}
               >
                 {st}
               </button>
             ))}
           </div>
 
-          <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            {filteredCases.map((item) => (
-              <div
-                key={item.id}
-                onClick={() => setSelectedCaseId(item.id)}
-                style={{
-                  backgroundColor: item.id === currentItem?.id ? '#334155' : '#0f172a',
-                  borderLeft: `4px solid ${getStatusColor(item.status)}`,
-                  padding: '8px 10px',
-                  borderRadius: '4px',
-                  cursor: 'pointer',
-                  fontSize: '12px'
-                }}
-              >
-                <div style={{ fontWeight: 'bold', color: '#ffffff' }}>{item.testCase.code}</div>
-                <div style={{ color: '#cbd5e1', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {item.testCase.title}
+          <div className={styles.casesList}>
+            {filteredCases.map((item) => {
+              const isActive = item.id === currentItem?.id;
+              return (
+                <div
+                  key={item.id}
+                  onClick={() => setSelectedCaseId(item.id)}
+                  className={`${styles.caseItem} ${isActive ? styles.caseItemActive : ''}`}
+                  style={{ borderLeft: getCaseItemBorderStyle(item.status) }}
+                >
+                  <div className={styles.caseItemCode}>{item.testCase.code}</div>
+                  <div className={styles.caseItemTitle}>{item.testCase.title}</div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
         {/* Right Column: Case Snapshot & Execution Evaluation */}
         {currentItem ? (
-          <div style={{ flex: 1, backgroundColor: '#1e293b', borderRadius: '8px', padding: '16px', display: 'flex', flexDirection: 'column', overflowY: 'auto' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+          <div className={styles.rightCol}>
+            <div className={styles.caseHeader}>
               <div>
-                <span style={{ fontSize: '14px', fontWeight: 'bold', color: '#f97316' }}>{currentItem.testCase.code}</span>
-                <h4 style={{ margin: '2px 0 0 0', fontSize: '16px', color: '#ffffff' }}>{currentItem.testCase.title}</h4>
+                <span className={styles.caseCode}>{currentItem.testCase.code}</span>
+                <h4 className={styles.caseTitle}>{currentItem.testCase.title}</h4>
               </div>
-              <span style={{
-                backgroundColor: getStatusColor(currentItem.status),
-                color: '#ffffff',
-                padding: '3px 8px',
-                borderRadius: '4px',
-                fontSize: '11px',
-                fontWeight: 'bold'
-              }}>
+              <span className={styles.statusBadge} style={getStatusBadgeStyle(currentItem.status)}>
                 {currentItem.status}
               </span>
             </div>
 
-            {/* Steps execution table */}
-            <div style={{ flex: 1, marginBottom: '16px' }}>
-              <div style={{ fontSize: '13px', fontWeight: 'bold', color: '#cbd5e1', marginBottom: '8px' }}>Các Bước Kiểm Thử:</div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            {/* Steps execution list */}
+            <div className={styles.stepsSection}>
+              <div className={styles.stepsTitle}>Các Bước Kiểm Thử:</div>
+              <div className={styles.stepsList}>
                 {currentItem.testCase.steps.map((st) => (
-                  <div key={st.stepNumber} style={{ backgroundColor: '#0f172a', padding: '10px', borderRadius: '6px', fontSize: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div key={st.stepNumber} className={styles.stepCard}>
                     <div>
-                      <div style={{ color: '#ffffff', fontWeight: '500' }}>Bước {st.stepNumber}: {st.action}</div>
-                      <div style={{ color: '#94a3b8', marginTop: '2px' }}>Kỳ vọng: {st.expectedResult}</div>
+                      <div className={styles.stepAction}>Bước {st.stepNumber}: {st.action}</div>
+                      <div className={styles.stepExpected}>Kỳ vọng: {st.expectedResult}</div>
                     </div>
                     <button
                       onClick={() => onCreateBugFromStep(currentItem.id, currentItem.testCase.title, st.stepNumber)}
-                      style={{ padding: '3px 8px', backgroundColor: '#7f1d1d', color: '#fca5a5', border: '1px solid #ef4444', borderRadius: '4px', fontSize: '11px', cursor: 'pointer' }}
+                      className={styles.reportBugBtn}
                     >
-                      🐛 Báo Bug
+                      <Bug size={13} strokeWidth={1.8} />
+                      <span>Báo Bug</span>
                     </button>
                   </div>
                 ))}
@@ -190,8 +193,8 @@ export const TestRunExecutionSplitView: React.FC<TestRunExecutionSplitViewProps>
             </div>
 
             {/* Actual Result Input */}
-            <div style={{ marginBottom: '14px' }}>
-              <label style={{ display: 'block', fontSize: '12px', color: '#cbd5e1', marginBottom: '4px' }}>
+            <div className={styles.actualResultGroup}>
+              <label className={styles.actualResultLabel}>
                 Kết quả thực tế / Ghi chú (Bắt buộc nếu FAILED theo E-polyfactory-301):
               </label>
               <input
@@ -199,40 +202,44 @@ export const TestRunExecutionSplitView: React.FC<TestRunExecutionSplitViewProps>
                 placeholder="Hệ thống văng mã lỗi 500 thay vì hiển thị cảnh báo..."
                 value={actualResultInput}
                 onChange={(e) => setActualResultInput(e.target.value)}
-                style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: '6px', border: '1px solid #334155', backgroundColor: '#0f172a', color: '#ffffff', fontSize: '13px' }}
+                className={styles.actualResultInput}
               />
             </div>
 
             {/* Quick Evaluation 4 Buttons */}
-            <div style={{ display: 'flex', gap: '8px', borderTop: '1px solid #334155', paddingTop: '14px' }}>
+            <div className={styles.evalButtonGroup}>
               <button
                 onClick={() => handleQuickScore('PASSED')}
-                style={{ flex: 1, padding: '10px', backgroundColor: '#064e3b', color: '#6ee7b7', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer', fontSize: '13px' }}
+                className={`${styles.evalBtn} ${styles.evalPassed}`}
               >
-                ✓ PASSED
+                <Check size={16} strokeWidth={1.8} />
+                <span>PASSED</span>
               </button>
               <button
                 onClick={() => handleQuickScore('FAILED')}
-                style={{ flex: 1, padding: '10px', backgroundColor: '#7f1d1d', color: '#fca5a5', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer', fontSize: '13px' }}
+                className={`${styles.evalBtn} ${styles.evalFailed}`}
               >
-                ✕ FAILED
+                <X size={16} strokeWidth={1.8} />
+                <span>FAILED</span>
               </button>
               <button
                 onClick={() => handleQuickScore('BLOCKED')}
-                style={{ flex: 1, padding: '10px', backgroundColor: '#78350f', color: '#fde68a', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer', fontSize: '13px' }}
+                className={`${styles.evalBtn} ${styles.evalBlocked}`}
               >
-                ⛔ BLOCKED
+                <Ban size={16} strokeWidth={1.8} />
+                <span>BLOCKED</span>
               </button>
               <button
                 onClick={() => handleQuickScore('SKIPPED')}
-                style={{ flex: 1, padding: '10px', backgroundColor: '#374151', color: '#cbd5e1', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer', fontSize: '13px' }}
+                className={`${styles.evalBtn} ${styles.evalSkipped}`}
               >
-                ⏭️ SKIPPED
+                <SkipForward size={16} strokeWidth={1.8} />
+                <span>SKIPPED</span>
               </button>
             </div>
           </div>
         ) : (
-          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b' }}>
+          <div className={styles.emptySelection}>
             Chọn kịch bản kiểm thử ở cột bên trái để bắt đầu chấm điểm.
           </div>
         )}

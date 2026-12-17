@@ -1,0 +1,114 @@
+.adminContainer {
+  display: flex;
+  min-height: 100vh;
+  background: var(--pf-bg);
+  color: var(--pf-text);
+  font-family: var(--pf-font-sans);
+}
+
+.sidebar {
+  width: 256px;
+  background: var(--pf-sidebar);
+  border-right: 1px solid var(--pf-border);
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.sidebarHeader {
+  margin-bottom: var(--pf-space-20, 20px);
+  padding-bottom: var(--pf-space-14, 14px);
+  border-bottom: 1px solid var(--pf-border);
+}
+
+.brandRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brandIcon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--pf-radius-control, 9px);
+  background: var(--pf-admin-cyan-soft, #e6f6fa);
+  color: var(--pf-admin-cyan, #0e7490);
+}
+
+.brandTitle {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--pf-text);
+  letter-spacing: -0.02em;
+}
+
+.roleBadgeRow {
+  margin-top: 8px;
+}
+
+.roleBadge {
+  font-size: 11px;
+  background: var(--pf-admin-cyan-soft, #e6f6fa);
+  color: var(--pf-admin-cyan, #0e7490);
+  border: 1px solid var(--pf-admin-cyan, #0e7490);
+  padding: 2px 8px;
+  border-radius: var(--pf-radius-xs, 6px);
+  font-weight: 700;
+  font-family: var(--pf-font-mono);
+  display: inline-block;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--pf-radius-control, 9px);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--pf-text-secondary);
+  cursor: pointer;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all var(--pf-duration-fast, 120ms);
+}
+
+.navItem:hover {
+  background: var(--pf-surface-2);
+  color: var(--pf-text);
+}
+
+.navItemActive {
+  background: var(--pf-admin-cyan-soft, #e6f6fa);
+  color: var(--pf-admin-cyan, #0e7490);
+  border-color: var(--pf-admin-cyan, #0e7490);
+  font-weight: 700;
+}
+
+.sidebarFooter {
+  border-top: 1px solid var(--pf-border);
+  padding-top: var(--pf-space-12, 12px);
+  font-size: 11px;
+  color: var(--pf-text-muted);
+  font-family: var(--pf-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.mainContent {
+  flex: 1;
+  padding: var(--pf-page-pad-y, 22px) var(--pf-page-pad-x, 28px);
+  overflow-y: auto;
+  max-width: var(--pf-content-max, 1600px);
+}

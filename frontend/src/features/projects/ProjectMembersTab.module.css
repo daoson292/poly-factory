@@ -1,0 +1,139 @@
+.container {
+  background: var(--pf-surface);
+  border-radius: var(--pf-radius-lg, 12px);
+  border: 1px solid var(--pf-border);
+  padding: var(--pf-card-pad, 18px);
+  box-shadow: var(--pf-shadow-sm);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--pf-space-16, 16px);
+  flex-wrap: wrap;
+  gap: var(--pf-space-8, 8px);
+}
+
+.header h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--pf-text);
+}
+
+.subtitle {
+  font-size: 12px;
+  color: var(--pf-text-muted);
+}
+
+.tableWrapper {
+  overflow-x: auto;
+  border: 1px solid var(--pf-border);
+  border-radius: var(--pf-radius-md, 10px);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+
+.table thead tr {
+  border-bottom: 1px solid var(--pf-border);
+  background: var(--pf-surface-2);
+}
+
+.table th {
+  padding: 10px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--pf-text-muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.table tbody tr {
+  border-bottom: 1px solid var(--pf-border);
+  transition: background var(--pf-duration-fast, 120ms);
+}
+
+.table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.table td {
+  padding: 12px 14px;
+  color: var(--pf-text);
+  vertical-align: middle;
+}
+
+.memberName {
+  font-weight: 600;
+  color: var(--pf-text);
+}
+
+.memberEmail {
+  font-size: 11px;
+  color: var(--pf-text-muted);
+}
+
+.positionBadge {
+  background: var(--pf-info-soft);
+  color: var(--pf-info);
+  padding: 2px 8px;
+  border-radius: var(--pf-radius-xs, 6px);
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--pf-font-mono);
+}
+
+.leadBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--pf-warning-soft);
+  color: var(--pf-warning);
+  padding: 2px 8px;
+  border-radius: var(--pf-radius-xs, 6px);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.toggleBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--pf-radius-xs, 6px);
+  border: 1px solid transparent;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--pf-duration-fast, 120ms);
+}
+
+.toggleBtnActive {
+  background: var(--pf-success-soft);
+  color: var(--pf-success);
+  border-color: var(--pf-success);
+}
+
+.toggleBtnInactive {
+  background: var(--pf-surface-3);
+  color: var(--pf-text-muted);
+  border-color: var(--pf-border);
+}
+
+.verifiedBtn {
+  background: var(--pf-success);
+  color: #ffffff;
+  border: none;
+}
+
+.pendingBtn {
+  background: var(--pf-warning);
+  color: #ffffff;
+  border: none;
+}

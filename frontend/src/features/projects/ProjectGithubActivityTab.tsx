@@ -1,4 +1,6 @@
 import React from 'react';
+import styles from './ProjectGithubActivityTab.module.css';
+import { ExternalLink, GitCommit, GitPullRequest } from 'lucide-react';
 
 interface GitHubActivityItem {
   id: string;
@@ -21,11 +23,11 @@ export const ProjectGithubActivityTab: React.FC<ProjectGithubActivityTabProps> =
   activities
 }) => {
   return (
-    <div style={{ backgroundColor: '#111827', borderRadius: '10px', border: '1px solid #1f2937', padding: '20px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
-        <div>
-          <h3 style={{ margin: 0, fontSize: '17px', color: '#ffffff' }}>Hoạt Động GitHub & Tự Động Thưởng EXP</h3>
-          <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: '#9ca3af' }}>
+    <div className={styles.container}>
+      <div className={styles.header}>
+        <div className={styles.titleArea}>
+          <h3>Hoạt Động GitHub & Tự Động Thưởng EXP</h3>
+          <p>
             HMAC-SHA256 Webhook tự động đối chiếu tài khoản, thưởng +5 EXP mỗi commit / +15 EXP mỗi PR merged.
           </p>
         </div>
@@ -35,53 +37,41 @@ export const ProjectGithubActivityTab: React.FC<ProjectGithubActivityTabProps> =
             href={repoUrl}
             target="_blank"
             rel="noopener noreferrer"
-            style={{
-              padding: '8px 14px',
-              backgroundColor: '#1f2937',
-              color: '#38bdf8',
-              border: '1px solid #334155',
-              borderRadius: '6px',
-              textDecoration: 'none',
-              fontSize: '13px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px'
-            }}
+            className={styles.repoLink}
           >
-            <span>🔗</span> Mở Kho GitHub
+            <ExternalLink size={14} strokeWidth={1.8} />
+            <span>Mở Kho GitHub</span>
           </a>
         )}
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+      <div className={styles.activityList}>
         {activities.length === 0 ? (
-          <div style={{ textAlign: 'center', color: '#6b7280', padding: '24px 0' }}>Chưa ghi nhận commit hoặc PR nào qua Webhook.</div>
+          <div className={styles.emptyState}>Chưa ghi nhận commit hoặc PR nào qua Webhook.</div>
         ) : (
           activities.map((act) => (
-            <div
-              key={act.id}
-              style={{
-                backgroundColor: '#1f2937',
-                border: '1px solid #374151',
-                borderRadius: '8px',
-                padding: '12px 16px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                fontSize: '13px'
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <span style={{ fontSize: '20px' }}>{act.type === 'COMMIT' ? '📦' : '🔀'}</span>
+            <div key={act.id} className={styles.activityItem}>
+              <div className={styles.leftGroup}>
+                <div
+                  className={`${styles.iconWrap} ${
+                    act.type === 'COMMIT' ? styles.iconWrapCommit : styles.iconWrapPr
+                  }`}
+                >
+                  {act.type === 'COMMIT' ? (
+                    <GitCommit size={16} strokeWidth={1.8} />
+                  ) : (
+                    <GitPullRequest size={16} strokeWidth={1.8} />
+                  )}
+                </div>
                 <div>
-                  <div style={{ color: '#ffffff', fontWeight: '500' }}>{act.message}</div>
-                  <div style={{ fontSize: '11px', color: '#9ca3af', marginTop: '2px' }}>
+                  <div className={styles.activityMessage}>{act.message}</div>
+                  <div className={styles.activityMeta}>
                     @{act.githubUsername} ({act.authorName}) • {act.shaOrPrNumber} • {act.timestamp}
                   </div>
                 </div>
               </div>
 
-              <div style={{ backgroundColor: '#064e3b', color: '#6ee7b7', padding: '3px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold' }}>
+              <div className={styles.expBadge}>
                 +{act.expAwarded} EXP
               </div>
             </div>

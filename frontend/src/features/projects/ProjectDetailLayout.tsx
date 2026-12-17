@@ -1,5 +1,14 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ProjectSummary } from '../../types';
+import styles from './ProjectDetailLayout.module.css';
+import {
+  ArrowLeft,
+  FileText,
+  Users,
+  GitBranch,
+  FlaskConical,
+  ShieldCheck
+} from 'lucide-react';
 
 interface ProjectDetailLayoutProps {
   project: ProjectSummary;
@@ -17,60 +26,79 @@ export const ProjectDetailLayout: React.FC<ProjectDetailLayoutProps> = ({
   children
 }) => {
   const tabs = [
-    { id: 1, label: '1. Tổng Quan & Đăng Ký', icon: '📋' },
-    { id: 2, label: '2. Thành Viên & Nghiệm Thu', icon: '👥' },
-    { id: 3, label: '3. Hoạt Động GitHub', icon: '🐙' },
-    { id: 4, label: '4. Kiểm Thử M17 & Bug', icon: '🧪' },
-    { id: 5, label: '5. Release Gate & Chứng Chỉ', icon: '🎖️' }
+    { id: 1, label: 'Tổng quan', Icon: FileText },
+    { id: 2, label: 'Thành viên', Icon: Users },
+    { id: 3, label: 'GitHub', Icon: GitBranch },
+    { id: 4, label: 'Kiểm thử', Icon: FlaskConical },
+    { id: 5, label: 'Release gate', Icon: ShieldCheck }
   ];
 
+  const getStatusClass = (status: string) => {
+    switch (status) {
+      case 'ACTIVE':
+        return styles.statusActive;
+      case 'PLANNING':
+        return styles.statusPlanning;
+      case 'COMPLETED':
+      default:
+        return styles.statusCompleted;
+    }
+  };
+
+  const getStatusLabel = (status: string) => {
+    switch (status) {
+      case 'ACTIVE':
+        return 'Đang triển khai';
+      case 'PLANNING':
+        return 'Lên kế hoạch';
+      case 'COMPLETED':
+        return 'Đã nghiệm thu';
+      default:
+        return status;
+    }
+  };
+
   return (
-    <div>
+    <div className={styles.container}>
       {/* Header with Back button */}
-      <div style={{ marginBottom: '16px' }}>
-        <button
-          onClick={onBack}
-          style={{ padding: '6px 12px', fontSize: '12px', backgroundColor: '#374151', color: '#cbd5e1', border: 'none', borderRadius: '4px', cursor: 'pointer', marginBottom: '8px' }}
-        >
-          ← Quay lại danh sách
+      <div className={styles.header}>
+        <button onClick={onBack} className={styles.backBtn}>
+          <ArrowLeft size={14} strokeWidth={1.8} />
+          <span>Quay lại danh sách</span>
         </button>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <h2 style={{ margin: 0, fontSize: '20px', color: '#ffffff' }}>[{project.code}] {project.name}</h2>
-          <span style={{ fontSize: '11px', backgroundColor: '#1e3a8a', color: '#bfdbfe', padding: '2px 8px', borderRadius: '4px' }}>
-            {project.status}
+        <div className={styles.titleRow}>
+          <span className={styles.projectCodeBadge}>{project.code}</span>
+          <h2 className={styles.projectTitle}>{project.name}</h2>
+          <span className={`${styles.statusPill} ${getStatusClass(project.status)}`}>
+            {getStatusLabel(project.status)}
           </span>
         </div>
       </div>
 
       {/* 5 Tabs Navigation */}
-      <div style={{ display: 'flex', borderBottom: '1px solid #1f2937', marginBottom: '20px', gap: '8px', overflowX: 'auto' }}>
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            onClick={() => onTabChange(t.id)}
-            style={{
-              padding: '12px 16px',
-              border: 'none',
-              borderBottom: activeTab === t.id ? '2px solid #f97316' : '2px solid transparent',
-              backgroundColor: 'transparent',
-              color: activeTab === t.id ? '#f97316' : '#9ca3af',
-              fontSize: '13px',
-              fontWeight: activeTab === t.id ? 'bold' : 'normal',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              whiteSpace: 'nowrap'
-            }}
-          >
-            <span>{t.icon}</span>
-            <span>{t.label}</span>
-          </button>
-        ))}
+      <div className={styles.tabsNav} role="tablist">
+        {tabs.map((t) => {
+          const Icon = t.Icon;
+          const isActive = activeTab === t.id;
+          return (
+            <button
+              key={t.id}
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => onTabChange(t.id)}
+              className={`${styles.tabBtn} ${isActive ? styles.tabBtnActive : ''}`}
+            >
+              <span className={styles.tabIcon}>
+                <Icon size={16} strokeWidth={1.8} />
+              </span>
+              <span>{t.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Tab Content */}
-      <div>
+      <div className={styles.tabContent}>
         {children}
       </div>
     </div>

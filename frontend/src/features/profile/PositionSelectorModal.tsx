@@ -1,5 +1,15 @@
 import React, { useState } from 'react';
 import { Position } from '../../types';
+import styles from './PositionSelectorModal.module.css';
+import {
+  Paintbrush,
+  Server,
+  Zap,
+  Search,
+  Sparkles,
+  FileText,
+  Briefcase
+} from 'lucide-react';
 
 interface PositionSelectorModalProps {
   isOpen: boolean;
@@ -19,13 +29,13 @@ export const PositionSelectorModal: React.FC<PositionSelectorModalProps> = ({
 
   if (!isOpen) return null;
 
-  const positionsList: { key: Position; label: string; icon: string; desc: string }[] = [
-    { key: 'FRONTEND', label: 'Frontend', icon: '🎨', desc: 'Xây dựng giao diện Web/Mobile, tối ưu hiệu năng và trải nghiệm người dùng.' },
-    { key: 'BACKEND', label: 'Backend', icon: '⚙️', desc: 'Thiết kế REST/GraphQL API, kiến trúc dữ liệu và logic nghiệp vụ hệ thống.' },
-    { key: 'FULLSTACK', label: 'Fullstack', icon: '⚡', desc: 'Làm chủ toàn diện từ cơ sở dữ liệu tới giao diện người dùng đầu cuối.' },
-    { key: 'TESTER', label: 'Tester (QA/QC)', icon: '🔍', desc: 'Xây dựng kịch bản kiểm thử, săn tìm lỗi và đảm bảo chất lượng phần mềm.' },
-    { key: 'UI_UX', label: 'UI/UX Designer', icon: '✨', desc: 'Thiết kế Design System, Wireframe và Prototype sản phẩm tương tác.' },
-    { key: 'BA', label: 'Business Analyst', icon: '📋', desc: 'Đặc tả yêu cầu phần mềm (SRS, URD, BRD) và quản lý quy trình nghiệp vụ.' }
+  const positionsList: { key: Position; label: string; Icon: React.ComponentType<{ size?: number; strokeWidth?: number }>; desc: string }[] = [
+    { key: 'FRONTEND', label: 'Frontend', Icon: Paintbrush, desc: 'Xây dựng giao diện Web/Mobile, tối ưu hiệu năng và trải nghiệm người dùng.' },
+    { key: 'BACKEND', label: 'Backend', Icon: Server, desc: 'Thiết kế REST/GraphQL API, kiến trúc dữ liệu và logic nghiệp vụ hệ thống.' },
+    { key: 'FULLSTACK', label: 'Fullstack', Icon: Zap, desc: 'Làm chủ toàn diện từ cơ sở dữ liệu tới giao diện người dùng đầu cuối.' },
+    { key: 'TESTER', label: 'Tester (QA/QC)', Icon: Search, desc: 'Xây dựng kịch bản kiểm thử, săn tìm lỗi và đảm bảo chất lượng phần mềm.' },
+    { key: 'UI_UX', label: 'UI/UX Designer', Icon: Sparkles, desc: 'Thiết kế Design System, Wireframe và Prototype sản phẩm tương tác.' },
+    { key: 'BA', label: 'Business Analyst', Icon: FileText, desc: 'Đặc tả yêu cầu phần mềm (SRS, URD, BRD) và quản lý quy trình nghiệp vụ.' }
   ];
 
   const togglePosition = (pos: Position) => {
@@ -44,68 +54,54 @@ export const PositionSelectorModal: React.FC<PositionSelectorModalProps> = ({
   };
 
   return (
-    <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '16px' }}>
-      <div style={{ width: '100%', maxWidth: '640px', backgroundColor: '#111827', border: '1px solid #374151', borderRadius: '14px', padding: '24px' }}>
-        <h3 style={{ margin: '0 0 6px 0', fontSize: '18px', color: '#ffffff' }}>⚔️ Chọn 6 Công Pháp Chuyên Môn</h3>
-        <p style={{ margin: '0 0 20px 0', fontSize: '13px', color: '#9ca3af' }}>
+    <div className={styles.backdrop} onClick={onClose}>
+      <div className={styles.modal} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+        <div className={styles.titleRow}>
+          <Briefcase size={18} strokeWidth={1.8} color="var(--pf-primary)" />
+          <h3 className={styles.title}>Chọn Vị Trí Chuyên Môn</h3>
+        </div>
+        <p className={styles.subtitle}>
           Bạn có thể chọn một hoặc nhiều hướng chuyên môn phù hợp để tham gia các dự án thực chiến tại xưởng.
         </p>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '12px', marginBottom: '24px' }}>
+        <div className={styles.grid}>
           {positionsList.map((item) => {
             const isChecked = currentSelected.includes(item.key);
+            const Icon = item.Icon;
             return (
               <div
                 key={item.key}
                 onClick={() => togglePosition(item.key)}
-                style={{
-                  backgroundColor: isChecked ? '#1e3a8a' : '#1e293b',
-                  border: `2px solid ${isChecked ? '#3b82f6' : '#334155'}`,
-                  borderRadius: '10px',
-                  padding: '14px',
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease'
-                }}
+                className={`${styles.itemCard} ${isChecked ? styles.itemCardChecked : ''}`}
               >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ fontSize: '20px' }}>{item.icon}</span>
-                    <span style={{ fontWeight: 'bold', color: '#ffffff', fontSize: '14px' }}>{item.label}</span>
+                <div className={styles.itemTop}>
+                  <div className={styles.itemLabelGroup}>
+                    <Icon size={16} strokeWidth={1.8} />
+                    <span className={styles.itemLabel}>{item.label}</span>
                   </div>
                   <input
                     type="checkbox"
                     checked={isChecked}
                     onChange={() => {}}
-                    style={{ cursor: 'pointer' }}
+                    style={{ cursor: 'pointer', accentColor: 'var(--pf-primary)' }}
                   />
                 </div>
-                <div style={{ fontSize: '12px', color: '#cbd5e1', lineHeight: 1.4 }}>{item.desc}</div>
+                <div className={styles.itemDesc}>{item.desc}</div>
               </div>
             );
           })}
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
-          <button
-            onClick={onClose}
-            style={{ padding: '8px 16px', borderRadius: '6px', border: '1px solid #4b5563', backgroundColor: 'transparent', color: '#9ca3af', cursor: 'pointer' }}
-          >
+        <div className={styles.footerActions}>
+          <button onClick={onClose} className={styles.cancelBtn}>
             Hủy
           </button>
           <button
             onClick={handleSave}
             disabled={isSaving || currentSelected.length === 0}
-            style={{
-              padding: '8px 18px',
-              borderRadius: '6px',
-              border: 'none',
-              backgroundColor: '#f97316',
-              color: '#ffffff',
-              fontWeight: 'bold',
-              cursor: currentSelected.length === 0 ? 'not-allowed' : 'pointer'
-            }}
+            className={styles.saveBtn}
           >
-            {isSaving ? 'Đang lưu...' : 'Lưu Công Pháp'}
+            {isSaving ? 'Đang lưu...' : 'Lưu Vị Trí Chuyên Môn'}
           </button>
         </div>
       </div>

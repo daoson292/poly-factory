@@ -45,7 +45,7 @@ export const TraineeRoadmapView: React.FC<TraineeRoadmapViewProps> = ({
     <div style={{ backgroundColor: '#111827', borderRadius: '12px', border: '1px solid #1f2937', padding: '24px' }}>
       <h3 style={{ margin: '0 0 8px 0', fontSize: '18px', color: '#ffffff' }}>Lộ Trình Nhập Môn Xưởng (Training Roadmap)</h3>
       <p style={{ margin: '0 0 20px 0', fontSize: '13px', color: '#9ca3af' }}>
-        Hoàn thành bài tập bắt buộc và duy trì chuyên cần $\ge 70\%$ để nhận Tag và thăng cấp lên Member mở khóa 6 Công pháp.
+        Hoàn thành bài tập bắt buộc và duy trì chuyên cần $\ge 70\%$ để nhận Tag và thăng cấp lên Member mở khóa các vị trí chuyên môn dự án.
       </p>
 
       {/* Level Steps */}

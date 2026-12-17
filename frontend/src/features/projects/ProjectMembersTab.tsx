@@ -1,5 +1,7 @@
 import React from 'react';
 import { Position } from '../../types';
+import styles from './ProjectMembersTab.module.css';
+import { Crown, Check, Clock } from 'lucide-react';
 
 interface ProjectMemberItem {
   id: string;
@@ -25,94 +27,88 @@ export const ProjectMembersTab: React.FC<ProjectMembersTabProps> = ({
   onToggleCanTest
 }) => {
   return (
-    <div style={{ backgroundColor: '#111827', borderRadius: '10px', border: '1px solid #1f2937', padding: '20px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-        <h3 style={{ margin: 0, fontSize: '17px', color: '#ffffff' }}>Thành Viên Dự Án ({members.length})</h3>
-        <span style={{ fontSize: '12px', color: '#9ca3af' }}>Quản lý quyền Tester & Nghiệm thu sản phẩm UI/UX - BA</span>
+    <div className={styles.container}>
+      <div className={styles.header}>
+        <h3>Thành Viên Dự Án ({members.length})</h3>
+        <span className={styles.subtitle}>
+          Quản lý quyền Tester & Nghiệm thu sản phẩm UI/UX - BA
+        </span>
       </div>
 
-      <div style={{ overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
+      <div className={styles.tableWrapper}>
+        <table className={styles.table}>
           <thead>
-            <tr style={{ borderBottom: '1px solid #334155', color: '#94a3b8' }}>
-              <th style={{ padding: '10px' }}>Thành Viên</th>
-              <th style={{ padding: '10px' }}>Công Pháp</th>
-              <th style={{ padding: '10px' }}>Vai Trò Trong Dự Án</th>
-              <th style={{ padding: '10px' }}>Quyền Kiểm Thử (canTest)</th>
-              <th style={{ padding: '10px' }}>Nghiệm Thu Sản Phẩm</th>
+            <tr>
+              <th>Thành Viên</th>
+              <th>Vị trí chuyên môn</th>
+              <th>Vai Trò Trong Dự Án</th>
+              <th>Quyền Kiểm Thử (canTest)</th>
+              <th>Nghiệm Thu Sản Phẩm</th>
             </tr>
           </thead>
           <tbody>
             {members.map((m) => {
               const isDesignOrBa = m.position === 'UI_UX' || m.position === 'BA';
               return (
-                <tr key={m.id} style={{ borderBottom: '1px solid #1e293b' }}>
-                  <td style={{ padding: '10px' }}>
-                    <div style={{ fontWeight: '600', color: '#ffffff' }}>{m.fullName}</div>
-                    <div style={{ fontSize: '11px', color: '#9ca3af' }}>{m.email}</div>
+                <tr key={m.id}>
+                  <td>
+                    <div className={styles.memberName}>{m.fullName}</div>
+                    <div className={styles.memberEmail}>{m.email}</div>
                   </td>
-                  <td style={{ padding: '10px' }}>
-                    <span style={{ backgroundColor: '#1e3a8a', color: '#93c5fd', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
-                      {m.position}
-                    </span>
+                  <td>
+                    <span className={styles.positionBadge}>{m.position}</span>
                   </td>
-                  <td style={{ padding: '10px' }}>
+                  <td>
                     {m.isProjectLead ? (
-                      <span style={{ backgroundColor: '#78350f', color: '#fde68a', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
-                        ⭐ PROJECT LEAD
+                      <span className={styles.leadBadge}>
+                        <Crown size={12} strokeWidth={1.8} />
+                        <span>PROJECT LEAD</span>
                       </span>
                     ) : (
-                      <span style={{ color: '#cbd5e1' }}>Thành viên</span>
+                      <span style={{ color: 'var(--pf-text-secondary)' }}>Thành viên</span>
                     )}
                   </td>
-                  <td style={{ padding: '10px' }}>
+                  <td>
                     {isProjectLeadOrAdmin ? (
                       <button
                         onClick={() => onToggleCanTest(m.id, m.canTest)}
-                        style={{
-                          padding: '4px 10px',
-                          borderRadius: '4px',
-                          border: 'none',
-                          fontSize: '11px',
-                          fontWeight: 'bold',
-                          cursor: 'pointer',
-                          backgroundColor: m.canTest ? '#064e3b' : '#374151',
-                          color: m.canTest ? '#6ee7b7' : '#9ca3af'
-                        }}
+                        className={`${styles.toggleBtn} ${m.canTest ? styles.toggleBtnActive : styles.toggleBtnInactive}`}
                       >
-                        {m.canTest ? '✓ ĐƯỢC TEST' : 'CHƯA CẤP'}
+                        {m.canTest && <Check size={12} strokeWidth={1.8} />}
+                        <span>{m.canTest ? 'ĐƯỢC TEST' : 'CHƯA CẤP'}</span>
                       </button>
                     ) : (
-                      <span style={{ color: m.canTest ? '#10b981' : '#6b7280' }}>
+                      <span style={{ color: m.canTest ? 'var(--pf-success)' : 'var(--pf-text-muted)' }}>
                         {m.canTest ? 'Có' : 'Không'}
                       </span>
                     )}
                   </td>
-                  <td style={{ padding: '10px' }}>
+                  <td>
                     {isDesignOrBa ? (
                       isProjectLeadOrAdmin ? (
                         <button
                           onClick={() => onVerifyDeliverable(m.id)}
-                          style={{
-                            padding: '4px 10px',
-                            borderRadius: '4px',
-                            border: 'none',
-                            fontSize: '11px',
-                            fontWeight: 'bold',
-                            cursor: 'pointer',
-                            backgroundColor: m.isDeliverableVerified ? '#064e3b' : '#d97706',
-                            color: '#ffffff'
-                          }}
+                          className={`${styles.toggleBtn} ${m.isDeliverableVerified ? styles.verifiedBtn : styles.pendingBtn}`}
                         >
-                          {m.isDeliverableVerified ? '✓ ĐÃ NGHIỆM THU' : 'CHỜ NGHIỆM THU'}
+                          {m.isDeliverableVerified ? (
+                            <>
+                              <Check size={12} strokeWidth={1.8} />
+                              <span>ĐÃ NGHIỆM THU</span>
+                            </>
+                          ) : (
+                            <>
+                              <Clock size={12} strokeWidth={1.8} />
+                              <span>CHỜ NGHIỆM THU</span>
+                            </>
+                          )}
                         </button>
                       ) : (
-                        <span style={{ color: m.isDeliverableVerified ? '#10b981' : '#f59e0b' }}>
+                        <span style={{ color: m.isDeliverableVerified ? 'var(--pf-success)' : 'var(--pf-warning)' }}>
                           {m.isDeliverableVerified ? 'Đã nghiệm thu' : 'Chờ nghiệm thu'}
                         </span>
                       )
                     ) : (
-                      <span style={{ color: '#6b7280' }}>N/A (Code)</span>
+                      <span style={{ color: 'var(--pf-text-faint)' }}>N/A (Code)</span>
                     )}
                   </td>
                 </tr>

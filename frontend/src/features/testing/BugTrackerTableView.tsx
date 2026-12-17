@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { BugItem } from '../../types';
+import styles from './BugTrackerTableView.module.css';
+import { Bug, Eye } from 'lucide-react';
 
 interface BugTrackerTableViewProps {
   bugs: BugItem[];
@@ -21,60 +23,58 @@ export const BugTrackerTableView: React.FC<BugTrackerTableViewProps> = ({
     return matchSev && matchSta;
   });
 
-  const getSeverityBadge = (sev: string) => {
+  const getSeverityBadgeStyle = (sev: string) => {
     switch (sev) {
       case 'CRITICAL':
-        return { bg: '#7f1d1d', text: '#fca5a5' };
+        return { backgroundColor: 'var(--pf-danger-soft)', color: 'var(--pf-danger)', border: '1px solid var(--pf-danger)' };
       case 'HIGH':
-        return { bg: '#78350f', text: '#fde68a' };
+        return { backgroundColor: 'var(--pf-warning-soft)', color: 'var(--pf-warning)', border: '1px solid var(--pf-warning)' };
       case 'MEDIUM':
-        return { bg: '#1e3a8a', text: '#bfdbfe' };
+        return { backgroundColor: 'var(--pf-info-soft)', color: 'var(--pf-info)', border: '1px solid var(--pf-info)' };
       default:
-        return { bg: '#374151', text: '#cbd5e1' };
+        return { backgroundColor: 'var(--pf-surface-3)', color: 'var(--pf-text-muted)', border: '1px solid var(--pf-border)' };
     }
   };
 
-  const getStatusBadge = (sta: string) => {
+  const getStatusBadgeStyle = (sta: string) => {
     switch (sta) {
       case 'OPEN':
-        return { bg: '#1e3a8a', text: '#93c5fd' };
+        return { backgroundColor: 'var(--pf-info-soft)', color: 'var(--pf-info)' };
       case 'IN_PROGRESS':
-        return { bg: '#78350f', text: '#fde68a' };
+        return { backgroundColor: 'var(--pf-warning-soft)', color: 'var(--pf-warning)' };
       case 'RESOLVED':
-        return { bg: '#064e3b', text: '#6ee7b7' };
+        return { backgroundColor: 'var(--pf-success-soft)', color: 'var(--pf-success)' };
       case 'CLOSED':
-        return { bg: '#14532d', text: '#86efac' };
+        return { backgroundColor: 'var(--pf-surface-3)', color: 'var(--pf-text-faint)' };
       case 'REOPENED':
-        return { bg: '#7f1d1d', text: '#fca5a5' };
+        return { backgroundColor: 'var(--pf-danger-soft)', color: 'var(--pf-danger)' };
       default:
-        return { bg: '#374151', text: '#cbd5e1' };
+        return { backgroundColor: 'var(--pf-surface-2)', color: 'var(--pf-text-muted)' };
     }
   };
 
   return (
-    <div style={{ backgroundColor: '#111827', borderRadius: '10px', border: '1px solid #1f2937', padding: '20px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
-        <div>
-          <h3 style={{ margin: 0, fontSize: '17px', color: '#ffffff' }}>Bảng Theo Dõi Bug (Quy Tắc 4 Mắt)</h3>
-          <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: '#9ca3af' }}>
+    <div className={styles.container}>
+      <div className={styles.header}>
+        <div className={styles.titleArea}>
+          <h3>Bảng Theo Dõi Bug (Quy Tắc 4 Mắt)</h3>
+          <p>
             Nghiêm cấm người sửa tự đóng bug (E-polyfactory-302), trần 100 EXP/người/tháng.
           </p>
         </div>
 
-        <button
-          onClick={onOpenReportModal}
-          style={{ padding: '8px 16px', backgroundColor: '#ef4444', color: '#ffffff', border: 'none', borderRadius: '6px', fontSize: '13px', fontWeight: 'bold', cursor: 'pointer' }}
-        >
-          🐛 Báo Cáo Lỗi Mới
+        <button onClick={onOpenReportModal} className={styles.reportBtn}>
+          <Bug size={15} strokeWidth={1.8} />
+          <span>Báo Cáo Lỗi Mới</span>
         </button>
       </div>
 
       {/* Filter Bars */}
-      <div style={{ display: 'flex', gap: '10px', marginBottom: '14px', flexWrap: 'wrap' }}>
+      <div className={styles.filtersRow}>
         <select
           value={severityFilter}
           onChange={(e) => setSeverityFilter(e.target.value)}
-          style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid #374151', backgroundColor: '#1e293b', color: '#fff', fontSize: '12px' }}
+          className={styles.selectInput}
         >
           <option value="ALL">Tất cả mức độ (Severity)</option>
           <option value="CRITICAL">CRITICAL</option>
@@ -86,7 +86,7 @@ export const BugTrackerTableView: React.FC<BugTrackerTableViewProps> = ({
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid #374151', backgroundColor: '#1e293b', color: '#fff', fontSize: '12px' }}
+          className={styles.selectInput}
         >
           <option value="ALL">Tất cả trạng thái (Status)</option>
           <option value="OPEN">OPEN</option>
@@ -98,57 +98,67 @@ export const BugTrackerTableView: React.FC<BugTrackerTableViewProps> = ({
       </div>
 
       {/* Bugs Table */}
-      <div style={{ overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
+      <div className={styles.tableWrapper}>
+        <table className={styles.table}>
           <thead>
-            <tr style={{ borderBottom: '1px solid #334155', color: '#94a3b8' }}>
-              <th style={{ padding: '10px' }}>Mã Lỗi</th>
-              <th style={{ padding: '10px' }}>Tiêu Đề Bug</th>
-              <th style={{ padding: '10px' }}>Mức Độ</th>
-              <th style={{ padding: '10px' }}>Trạng Thái</th>
-              <th style={{ padding: '10px' }}>Người Báo (Tester)</th>
-              <th style={{ padding: '10px' }}>Người Sửa (Dev)</th>
-              <th style={{ padding: '10px' }}>Thao Tác</th>
+            <tr>
+              <th>Mã Lỗi</th>
+              <th>Tiêu Đề Bug</th>
+              <th>Mức Độ</th>
+              <th>Trạng Thái</th>
+              <th>Người Báo (Tester)</th>
+              <th>Người Sửa (Dev)</th>
+              <th>Thao Tác</th>
             </tr>
           </thead>
           <tbody>
             {filteredBugs.length === 0 ? (
               <tr>
-                <td colSpan={7} style={{ padding: '24px', textAlign: 'center', color: '#6b7280' }}>
+                <td colSpan={7} className={styles.emptyCell}>
                   Không có lỗi nào phù hợp với bộ lọc.
                 </td>
               </tr>
             ) : (
-              filteredBugs.map((bug) => {
-                const sBadge = getSeverityBadge(bug.severity);
-                const stBadge = getStatusBadge(bug.status);
-                return (
-                  <tr key={bug.id} style={{ borderBottom: '1px solid #1e293b' }}>
-                    <td style={{ padding: '10px', fontWeight: 'bold', color: '#f97316' }}>{bug.code}</td>
-                    <td style={{ padding: '10px', color: '#ffffff', fontWeight: '500' }}>{bug.title}</td>
-                    <td style={{ padding: '10px' }}>
-                      <span style={{ backgroundColor: sBadge.bg, color: sBadge.text, padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
-                        {bug.severity}
-                      </span>
-                    </td>
-                    <td style={{ padding: '10px' }}>
-                      <span style={{ backgroundColor: stBadge.bg, color: stBadge.text, padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
-                        {bug.status}
-                      </span>
-                    </td>
-                    <td style={{ padding: '10px', color: '#cbd5e1' }}>{bug.reporterName}</td>
-                    <td style={{ padding: '10px', color: '#cbd5e1' }}>{bug.fixerName || 'Chưa gán'}</td>
-                    <td style={{ padding: '10px' }}>
-                      <button
-                        onClick={() => onSelectBug(bug)}
-                        style={{ padding: '4px 10px', backgroundColor: '#374151', color: '#38bdf8', border: '1px solid #4b5563', borderRadius: '4px', fontSize: '12px', cursor: 'pointer' }}
-                      >
-                        Chi tiết
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })
+              filteredBugs.map((b) => (
+                <tr key={b.id} onClick={() => onSelectBug(b)}>
+                  <td>
+                    <span className={styles.bugCode}>{b.code}</span>
+                  </td>
+                  <td>
+                    <div style={{ fontWeight: 600, color: 'var(--pf-text)' }}>{b.title}</div>
+                  </td>
+                  <td>
+                    <span className={styles.badge} style={getSeverityBadgeStyle(b.severity)}>
+                      {b.severity}
+                    </span>
+                  </td>
+                  <td>
+                    <span className={styles.badge} style={getStatusBadgeStyle(b.status)}>
+                      {b.status}
+                    </span>
+                  </td>
+                  <td>
+                    <span style={{ color: 'var(--pf-text)' }}>{b.reporterName}</span>
+                  </td>
+                  <td>
+                    <span style={{ color: b.fixerName ? 'var(--pf-text)' : 'var(--pf-text-faint)' }}>
+                      {b.fixerName || 'Chưa gán'}
+                    </span>
+                  </td>
+                  <td>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onSelectBug(b);
+                      }}
+                      className={styles.actionBtn}
+                    >
+                      <Eye size={12} strokeWidth={1.8} />
+                      <span>Xem</span>
+                    </button>
+                  </td>
+                </tr>
+              ))
             )}
           </tbody>
         </table>

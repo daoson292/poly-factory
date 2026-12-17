@@ -1,0 +1,88 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--pf-z-drawer);
+  display: flex;
+  justify-content: flex-end;
+  background: var(--pf-overlay);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  animation: drawerFadeIn 160ms var(--pf-ease-standard);
+}
+
+.drawer {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--pf-surface);
+  border-left: 1px solid var(--pf-border);
+  box-shadow: var(--pf-shadow-lg);
+  animation: drawerSlideIn 220ms var(--pf-ease-standard);
+}
+
+.wide {
+  max-width: 580px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pf-space-12);
+  height: 64px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--pf-border);
+  flex-shrink: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--pf-text);
+  letter-spacing: -0.02em;
+}
+
+.body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--pf-space-8);
+  padding: 14px 20px;
+  border-top: 1px solid var(--pf-border);
+  background: var(--pf-surface-2);
+  flex-shrink: 0;
+}
+
+@keyframes drawerFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes drawerSlideIn {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 640px) {
+  .drawer {
+    max-width: 100% !important;
+  }
+}

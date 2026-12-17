@@ -1,0 +1,135 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--pf-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--pf-z-modal, 100);
+  padding: 16px;
+}
+
+.modal {
+  width: 100%;
+  max-width: 440px;
+  background: var(--pf-surface);
+  border: 1px solid var(--pf-border);
+  border-radius: var(--pf-radius-lg, 12px);
+  padding: 24px;
+  box-shadow: var(--pf-shadow-lg);
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: var(--pf-space-8, 8px);
+}
+
+.title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--pf-text);
+}
+
+.traineeNotice {
+  background: var(--pf-danger-soft);
+  border: 1px solid var(--pf-danger);
+  border-radius: var(--pf-radius-sm, 8px);
+  padding: 16px;
+  color: var(--pf-danger);
+  font-size: 13px;
+  margin: 16px 0;
+  display: flex;
+  gap: 10px;
+  line-height: 1.5;
+}
+
+.traineeNotice strong {
+  color: var(--pf-danger);
+}
+
+.label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--pf-text);
+  margin-bottom: 6px;
+}
+
+.selectInput {
+  width: 100%;
+  padding: 10px;
+  border-radius: var(--pf-radius-control, 9px);
+  border: 1px solid var(--pf-border-strong);
+  background: var(--pf-surface);
+  color: var(--pf-text);
+  font-size: 13px;
+}
+
+.textareaInput {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  border-radius: var(--pf-radius-control, 9px);
+  border: 1px solid var(--pf-border-strong);
+  background: var(--pf-surface);
+  color: var(--pf-text);
+  font-size: 13px;
+  font-family: var(--pf-font-sans);
+}
+
+.textareaInput:focus,
+.selectInput:focus {
+  outline: none;
+  border-color: var(--pf-primary);
+  box-shadow: 0 0 0 2px var(--pf-focus-ring);
+}
+
+.footerActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.cancelBtn {
+  padding: 8px 14px;
+  border-radius: var(--pf-radius-control, 9px);
+  border: 1px solid var(--pf-border);
+  background: var(--pf-surface-2);
+  color: var(--pf-text-secondary);
+  cursor: pointer;
+  font-size: 13px;
+  transition: all var(--pf-duration-fast, 120ms);
+}
+
+.cancelBtn:hover {
+  background: var(--pf-surface-3);
+  color: var(--pf-text);
+}
+
+.submitBtn {
+  padding: 8px 16px;
+  border-radius: var(--pf-radius-control, 9px);
+  border: none;
+  background: var(--pf-primary);
+  color: var(--pf-on-primary, #ffffff);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: var(--pf-shadow-primary);
+  transition: all var(--pf-duration-fast, 120ms);
+}
+
+.submitBtn:hover {
+  background: var(--pf-primary-hover);
+}
+
+.submitBtn:disabled {
+  background: var(--pf-surface-3);
+  color: var(--pf-text-faint);
+  cursor: not-allowed;
+  box-shadow: none;
+}

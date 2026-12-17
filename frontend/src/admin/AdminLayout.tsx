@@ -1,4 +1,14 @@
 import React from 'react';
+import styles from './AdminLayout.module.css';
+import {
+  Server,
+  Terminal,
+  Users,
+  Network,
+  Palette,
+  FileText,
+  ShieldCheck
+} from 'lucide-react';
 
 interface AdminLayoutProps {
   adminRole: 'SUPER_ADMIN' | 'ADMIN' | 'VIEWER';
@@ -14,63 +24,56 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   children
 }) => {
   const sections = [
-    { key: 'dashboard', label: 'Giám Sát Phần Cứng', icon: '📈' },
-    { key: 'console', label: 'PolyFactory Console', icon: '💻' },
-    { key: 'users', label: 'Quản Lý Whitelist & EXP', icon: '👥' },
-    { key: 'polyperms', label: 'Cây Quyền PolyPerms', icon: '🌳' },
-    { key: 'cosmetics', label: 'Kho Vật Phẩm Trang Trí', icon: '🎨' },
-    { key: 'audit', label: 'Nhật Ký Kiểm Toán (Audit)', icon: '📜' }
+    { key: 'dashboard', label: 'Giám Sát Phần Cứng', Icon: Server },
+    { key: 'console', label: 'PolyFactory Console', Icon: Terminal },
+    { key: 'users', label: 'Quản Lý Whitelist & EXP', Icon: Users },
+    { key: 'polyperms', label: 'Cây Quyền PolyPerms', Icon: Network },
+    { key: 'cosmetics', label: 'Kho Vật Phẩm Trang Trí', Icon: Palette },
+    { key: 'audit', label: 'Nhật Ký Kiểm Toán (Audit)', Icon: FileText }
   ];
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#090d16', color: '#f3f4f6', fontFamily: 'sans-serif' }}>
+    <div className={styles.adminContainer} data-mode="admin" data-density="compact">
       {/* Admin Sidebar */}
-      <aside style={{ width: '250px', backgroundColor: '#0f172a', borderRight: '1px solid #1e293b', padding: '20px', display: 'flex', flexDirection: 'column' }}>
-        <div style={{ marginBottom: '24px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '20px' }}>🛡️</span>
-            <h2 style={{ fontSize: '16px', fontWeight: 'bold', margin: 0, color: '#f97316' }}>PolyFactory Admin</h2>
+      <aside className={styles.sidebar}>
+        <div className={styles.sidebarHeader}>
+          <div className={styles.brandRow}>
+            <div className={styles.brandIcon}>
+              <ShieldCheck size={20} strokeWidth={1.8} />
+            </div>
+            <h2 className={styles.brandTitle}>PolyFactory Admin</h2>
           </div>
-          <div style={{ marginTop: '6px' }}>
-            <span style={{ fontSize: '11px', backgroundColor: '#1e293b', color: '#38bdf8', padding: '2px 8px', borderRadius: '4px', fontWeight: 'bold' }}>
+          <div className={styles.roleBadgeRow}>
+            <span className={styles.roleBadge}>
               Vai trò: {adminRole}
             </span>
           </div>
         </div>
 
-        <nav style={{ display: 'flex', flexDirection: 'column', gap: '6px', flex: 1 }}>
-          {sections.map((sec) => (
-            <button
-              key={sec.key}
-              onClick={() => onNavigate(sec.key)}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '10px',
-                padding: '10px 12px',
-                borderRadius: '6px',
-                border: 'none',
-                backgroundColor: activeSection === sec.key ? '#f97316' : 'transparent',
-                color: activeSection === sec.key ? '#ffffff' : '#94a3b8',
-                cursor: 'pointer',
-                textAlign: 'left',
-                fontSize: '13px',
-                fontWeight: activeSection === sec.key ? 'bold' : 'normal'
-              }}
-            >
-              <span>{sec.icon}</span>
-              <span>{sec.label}</span>
-            </button>
-          ))}
+        <nav className={styles.nav}>
+          {sections.map((sec) => {
+            const Icon = sec.Icon;
+            const isActive = activeSection === sec.key;
+            return (
+              <button
+                key={sec.key}
+                onClick={() => onNavigate(sec.key)}
+                className={`${styles.navItem} ${isActive ? styles.navItemActive : ''}`}
+              >
+                <Icon size={16} strokeWidth={1.8} />
+                <span>{sec.label}</span>
+              </button>
+            );
+          })}
         </nav>
 
-        <div style={{ borderTop: '1px solid #1e293b', paddingTop: '14px', fontSize: '11px', color: '#64748b' }}>
+        <div className={styles.sidebarFooter}>
           Hệ thống bảo mật 3 cấp độ • v2.2.0
         </div>
       </aside>
 
       {/* Admin Content Area */}
-      <main style={{ flex: 1, padding: '28px', overflowY: 'auto' }}>
+      <main className={styles.mainContent}>
         {children}
       </main>
     </div>

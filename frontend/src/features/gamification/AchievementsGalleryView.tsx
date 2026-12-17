@@ -1,4 +1,6 @@
 import React from 'react';
+import styles from './AchievementsGalleryView.module.css';
+import { Award, Lock, Trophy } from 'lucide-react';
 
 export interface AchievementItem {
   id: string;
@@ -21,58 +23,48 @@ export const AchievementsGalleryView: React.FC<AchievementsGalleryViewProps> = (
   const unlockedCount = achievements.filter(a => a.isUnlocked).length;
 
   return (
-    <div style={{ backgroundColor: '#111827', borderRadius: '12px', border: '1px solid #1f2937', padding: '24px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '10px' }}>
-        <div>
-          <h3 style={{ margin: 0, fontSize: '18px', color: '#ffffff' }}>Phòng Truyền Thống Thành Tựu (Achievements Gallery)</h3>
-          <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: '#9ca3af' }}>
+    <div className={styles.container}>
+      <div className={styles.header}>
+        <div className={styles.titleArea}>
+          <h3>Phòng Truyền Thống Thành Tựu (Achievements Gallery)</h3>
+          <p>
             Huy hiệu danh giá tự động mở khóa qua Event Bus khi đạt các cột mốc thực chiến.
           </p>
         </div>
-        <div style={{ backgroundColor: '#1e293b', padding: '6px 14px', borderRadius: '20px', fontSize: '13px', color: '#f59e0b', fontWeight: 'bold' }}>
+        <div className={styles.unlockedBadge}>
           Đã đạt: {unlockedCount} / {achievements.length} Thành tựu
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '14px' }}>
+      <div className={styles.grid}>
         {achievements.map((ach) => (
           <div
             key={ach.id}
-            style={{
-              backgroundColor: ach.isUnlocked ? '#1e293b' : '#0f172a',
-              border: `1px solid ${ach.isUnlocked ? '#f59e0b' : '#334155'}`,
-              borderRadius: '10px',
-              padding: '16px',
-              display: 'flex',
-              gap: '14px',
-              alignItems: 'center',
-              opacity: ach.isUnlocked ? 1 : 0.6
-            }}
+            className={`${styles.card} ${ach.isUnlocked ? styles.cardUnlocked : styles.cardLocked}`}
           >
-            <div style={{
-              width: '48px',
-              height: '48px',
-              borderRadius: '50%',
-              backgroundColor: ach.isUnlocked ? '#f59e0b' : '#374151',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '24px'
-            }}>
-              {ach.isUnlocked ? ach.icon : '🔒'}
+            <div
+              className={`${styles.iconCircle} ${
+                ach.isUnlocked ? styles.iconUnlocked : styles.iconLocked
+              }`}
+            >
+              {ach.isUnlocked ? (
+                <Trophy size={22} strokeWidth={1.8} />
+              ) : (
+                <Lock size={20} strokeWidth={1.8} />
+              )}
             </div>
 
-            <div style={{ flex: 1 }}>
-              <div style={{ fontWeight: 'bold', color: ach.isUnlocked ? '#ffffff' : '#9ca3af', fontSize: '14px' }}>
+            <div className={styles.cardContent}>
+              <div className={styles.title}>
                 {ach.title}
               </div>
-              <div style={{ fontSize: '12px', color: '#cbd5e1', marginTop: '2px', lineHeight: 1.3 }}>
+              <div className={styles.desc}>
                 {ach.description}
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '6px' }}>
-                <span style={{ fontSize: '11px', color: '#10b981', fontWeight: 'bold' }}>+{ach.expReward} EXP</span>
-                {ach.isUnlocked && (
-                  <span style={{ fontSize: '10px', color: '#94a3b8' }}>{ach.unlockedAt}</span>
+              <div className={styles.cardFoot}>
+                <span className={styles.expReward}>+{ach.expReward} EXP</span>
+                {ach.isUnlocked && ach.unlockedAt && (
+                  <span className={styles.unlockedAt}>{ach.unlockedAt}</span>
                 )}
               </div>
             </div>

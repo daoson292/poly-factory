@@ -1,0 +1,167 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pf-space-24, 24px);
+}
+
+.pageHeader h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--pf-text);
+  letter-spacing: var(--pf-tracking-h2, -0.025em);
+}
+
+.pageHeader p {
+  margin: var(--pf-space-4, 4px) 0 0 0;
+  font-size: 13px;
+  color: var(--pf-text-muted);
+}
+
+.reportCard {
+  background: var(--pf-surface);
+  border-radius: var(--pf-radius-lg, 12px);
+  border: 1px solid var(--pf-border);
+  padding: 24px;
+  box-shadow: var(--pf-shadow-sm);
+}
+
+.reportHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--pf-space-16, 16px);
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.reportTitleArea {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.reportTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.reportTitleRow h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--pf-text);
+  letter-spacing: var(--pf-tracking-h3, -0.02em);
+}
+
+.rateHighlight {
+  font-size: 12px;
+  font-weight: 700;
+  font-family: var(--pf-font-mono);
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rateGreen {
+  color: var(--pf-success);
+}
+
+.rateBlue {
+  color: var(--pf-info);
+}
+
+.exportBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: var(--pf-surface-2);
+  color: var(--pf-primary);
+  border: 1px solid var(--pf-border);
+  border-radius: var(--pf-radius-control, 9px);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--pf-duration-fast, 120ms);
+}
+
+.exportBtn:hover {
+  background: var(--pf-primary-soft);
+  border-color: var(--pf-primary);
+}
+
+.metricsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.kpiCard {
+  background: var(--pf-surface-2);
+  border: 1px solid var(--pf-border);
+  padding: 14px 16px;
+  border-radius: var(--pf-radius-md, 10px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.kpiLabel {
+  font-size: 12px;
+  color: var(--pf-text-muted);
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.kpiVal {
+  font-size: 24px;
+  font-weight: 700;
+  font-family: var(--pf-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--pf-text);
+  line-height: 1.1;
+}
+
+.kpiSub {
+  font-size: 11px;
+  color: var(--pf-text-faint);
+  margin-top: 4px;
+}
+
+/* Visual chart bar */
+.chartContainer {
+  margin-top: var(--pf-space-16, 16px);
+  padding-top: var(--pf-space-14, 14px);
+  border-top: 1px solid var(--pf-border);
+}
+
+.chartLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pf-text-muted);
+  margin-bottom: 8px;
+}
+
+.stackedBar {
+  display: flex;
+  height: 8px;
+  border-radius: var(--pf-radius-full, 999px);
+  overflow: hidden;
+  background: var(--pf-surface-3);
+  gap: 2px;
+}
+
+.barAttended {
+  background: var(--pf-success);
+}
+
+.barExcused {
+  background: var(--pf-warning);
+}
+
+.barUnexcused {
+  background: var(--pf-danger);
+}

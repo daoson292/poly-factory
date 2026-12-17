@@ -1,0 +1,351 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pf-space-20, 20px);
+}
+
+/* Workshop ID Pass Card */
+.workshopIdCard {
+  background: var(--pf-surface);
+  border: 1px solid var(--pf-border);
+  border-radius: var(--pf-radius-xl, 16px);
+  padding: 28px;
+  box-shadow: var(--pf-shadow-md);
+  position: relative;
+  overflow: hidden;
+}
+
+.workshopIdCard::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--pf-primary), var(--pf-accent), var(--pf-medal-gold));
+}
+
+.passHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--pf-space-20, 20px);
+  padding-bottom: var(--pf-space-12, 12px);
+  border-bottom: 1px dashed var(--pf-border);
+}
+
+.passType {
+  font-family: var(--pf-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--pf-text-muted);
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.passIdNumber {
+  font-family: var(--pf-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pf-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.profileContent {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.avatar {
+  width: 76px;
+  height: 76px;
+  border-radius: var(--pf-radius-full, 999px);
+  background: var(--pf-primary-soft);
+  color: var(--pf-primary);
+  border: 2px solid var(--pf-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  font-weight: 700;
+  box-shadow: var(--pf-shadow-sm);
+  flex-shrink: 0;
+}
+
+.userInfo {
+  flex: 1;
+  min-width: 260px;
+}
+
+.nameRow {
+  display: flex;
+  align-items: center;
+  gap: var(--pf-space-10, 10px);
+  flex-wrap: wrap;
+}
+
+.fullName {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--pf-text);
+  letter-spacing: var(--pf-tracking-h2, -0.025em);
+}
+
+.roleBadge {
+  background: var(--pf-primary-soft);
+  color: var(--pf-primary);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: var(--pf-radius-xs, 6px);
+  font-family: var(--pf-font-mono);
+}
+
+.statusBadgeActive {
+  background: var(--pf-success-soft);
+  color: var(--pf-success);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: var(--pf-radius-xs, 6px);
+}
+
+.statusBadgeInactive {
+  background: var(--pf-danger-soft);
+  color: var(--pf-danger);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: var(--pf-radius-xs, 6px);
+}
+
+.email {
+  font-size: 13px;
+  color: var(--pf-text-muted);
+  margin-top: 4px;
+  font-family: var(--pf-font-mono);
+}
+
+/* Positions / Cong phap */
+.positionsSection {
+  margin-top: var(--pf-space-12, 12px);
+  display: flex;
+  align-items: center;
+  gap: var(--pf-space-8, 8px);
+  flex-wrap: wrap;
+}
+
+.positionsLabel {
+  font-size: 12px;
+  color: var(--pf-text-secondary);
+  font-weight: 500;
+}
+
+.positionChip {
+  background: var(--pf-surface-2);
+  border: 1px solid var(--pf-border);
+  color: var(--pf-text);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: var(--pf-radius-xs, 6px);
+  font-family: var(--pf-font-mono);
+}
+
+.editPosBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  font-size: 11px;
+  background: var(--pf-surface-2);
+  color: var(--pf-text-secondary);
+  border: 1px solid var(--pf-border);
+  border-radius: var(--pf-radius-xs, 6px);
+  cursor: pointer;
+  transition: all var(--pf-duration-fast, 120ms);
+}
+
+.editPosBtn:hover {
+  background: var(--pf-primary-soft);
+  color: var(--pf-primary);
+  border-color: var(--pf-primary);
+}
+
+/* Stepped Level & EXP Gauge */
+.levelExpSection {
+  margin-top: var(--pf-space-24, 24px);
+  border-top: 1px solid var(--pf-border);
+  padding-top: var(--pf-space-16, 16px);
+}
+
+.gaugeHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--pf-space-8, 8px);
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.levelText {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--pf-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.expText {
+  font-family: var(--pf-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--pf-success);
+}
+
+.progressTrack {
+  width: 100%;
+  height: 10px;
+  background: var(--pf-surface-3);
+  border-radius: var(--pf-radius-full, 999px);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--pf-primary);
+  border-radius: inherit;
+  transition: width var(--pf-duration-slow, 220ms) var(--pf-ease-standard);
+}
+
+/* Streak and Disciplinary Card */
+.streakCard {
+  background: var(--pf-surface);
+  border: 1px solid var(--pf-border);
+  border-radius: var(--pf-radius-lg, 12px);
+  padding: var(--pf-card-pad, 18px);
+  box-shadow: var(--pf-shadow-sm);
+}
+
+.streakCardDebuffed {
+  border-color: var(--pf-danger);
+  background: var(--pf-danger-soft);
+}
+
+.streakHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--pf-space-12, 12px);
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.streakTitleGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--pf-space-8, 8px);
+}
+
+.streakTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--pf-text);
+}
+
+.streakCount {
+  font-size: 12px;
+  color: var(--pf-text-secondary);
+  font-family: var(--pf-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.streakDesc {
+  margin: 0 0 var(--pf-space-16, 16px) 0;
+  font-size: 13px;
+  color: var(--pf-text-muted);
+  line-height: 1.5;
+}
+
+.streakDotsRow {
+  display: flex;
+  gap: var(--pf-space-8, 8px);
+}
+
+.streakDot {
+  flex: 1;
+  height: 8px;
+  border-radius: var(--pf-radius-full, 999px);
+  background: var(--pf-surface-3);
+  transition: background-color var(--pf-duration-base, 160ms);
+}
+
+.streakDotActive {
+  background: var(--pf-success);
+}
+
+/* Metal Badges Gallery */
+.badgesCard {
+  background: var(--pf-surface);
+  border-radius: var(--pf-radius-lg, 12px);
+  border: 1px solid var(--pf-border);
+  padding: var(--pf-card-pad, 18px);
+  box-shadow: var(--pf-shadow-sm);
+}
+
+.badgesTitle {
+  margin: 0 0 var(--pf-space-14, 14px) 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--pf-text);
+}
+
+.badgesGrid {
+  display: flex;
+  gap: var(--pf-space-10, 10px);
+  flex-wrap: wrap;
+}
+
+.badgeItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--pf-radius-md, 10px);
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+
+.badgeGold {
+  background: var(--pf-medal-gold-soft);
+  color: var(--pf-medal-gold);
+  border-color: var(--pf-medal-gold);
+}
+
+.badgeSilver {
+  background: var(--pf-medal-silver-soft);
+  color: var(--pf-medal-silver);
+  border-color: var(--pf-medal-silver);
+}
+
+.badgeBronze {
+  background: var(--pf-medal-bronze-soft);
+  color: var(--pf-medal-bronze);
+  border-color: var(--pf-medal-bronze);
+}
+
+.badgeCurse {
+  background: var(--pf-danger-soft);
+  color: var(--pf-danger);
+  border-color: var(--pf-danger);
+}

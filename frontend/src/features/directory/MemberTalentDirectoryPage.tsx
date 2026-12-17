@@ -35,7 +35,7 @@ export const MemberTalentDirectoryPage: React.FC<MemberTalentDirectoryPageProps>
   return (
     <div>
       <div style={{ marginBottom: '20px' }}>
-        <h2 style={{ margin: 0, fontSize: '20px', color: '#ffffff' }}>Danh Bạ Nhân Sự & Tìm Kiếm Tài Năng 6 Công Pháp</h2>
+        <h2 style={{ margin: 0, fontSize: '20px', color: '#ffffff' }}>Danh Bạ Nhân Sự & Tìm Kiếm Tài Năng Theo Vị Trí Chuyên Môn</h2>
         <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: '#9ca3af' }}>
           Tra cứu kỹ năng công nghệ, hướng chuyên môn và trạng thái sẵn sàng tham gia dự án thực chiến.
         </p>
@@ -48,7 +48,7 @@ export const MemberTalentDirectoryPage: React.FC<MemberTalentDirectoryPageProps>
           onChange={(e) => setSelectedPosition(e.target.value)}
           style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid #374151', backgroundColor: '#1e293b', color: '#fff', fontSize: '13px' }}
         >
-          <option value="ALL">Tất cả 6 Công Pháp</option>
+          <option value="ALL">Tất cả vị trí chuyên môn</option>
           <option value="FRONTEND">FRONTEND</option>
           <option value="BACKEND">BACKEND</option>
           <option value="FULLSTACK">FULLSTACK</option>

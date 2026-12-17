@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { AvatarWithFrame } from './AvatarWithFrame';
+import styles from './WardrobeCustomizerView.module.css';
+import { Lock } from 'lucide-react';
 
 export interface CosmeticItem {
   id: string;
@@ -42,46 +44,43 @@ export const WardrobeCustomizerView: React.FC<WardrobeCustomizerViewProps> = ({
   const getRarityColor = (r: string) => {
     switch (r) {
       case 'LEGENDARY':
-        return '#f59e0b'; // Gold
+        return 'var(--pf-medal-gold)';
       case 'EPIC':
-        return '#a855f7'; // Purple
+        return 'var(--pf-violet)';
       case 'RARE':
-        return '#3b82f6'; // Blue
+        return 'var(--pf-info)';
       default:
-        return '#94a3b8'; // Grey
+        return 'var(--pf-text-muted)';
     }
   };
 
   return (
-    <div style={{ backgroundColor: '#111827', borderRadius: '12px', border: '1px solid #1f2937', padding: '24px' }}>
-      <h3 style={{ margin: '0 0 6px 0', fontSize: '18px', color: '#ffffff' }}>Tủ Đồ & Trang Trí Hồ Sơ Cá Nhân (Wardrobe)</h3>
-      <p style={{ margin: '0 0 20px 0', fontSize: '13px', color: '#9ca3af' }}>
-        Trang bị khung avatar tĩnh & GIF, hình nền bìa và màu tên đặc trưng mở khóa theo cấp độ.
-      </p>
+    <div className={styles.container}>
+      <div className={styles.titleArea}>
+        <h3>Tủ Đồ & Trang Trí Hồ Sơ Cá Nhân (Wardrobe)</h3>
+        <p>
+          Trang bị khung avatar tĩnh & GIF, hình nền bìa và màu tên đặc trưng mở khóa theo cấp độ.
+        </p>
+      </div>
 
       {/* Live Preview Box */}
-      <div style={{
-        backgroundColor: '#0f172a',
-        border: '1px solid #334155',
-        borderRadius: '12px',
-        padding: '24px',
-        marginBottom: '24px',
-        backgroundImage: equippedBanner ? `url(${equippedBanner.filePath})` : 'none',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        position: 'relative'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+      <div
+        className={styles.previewBox}
+        style={{
+          backgroundImage: equippedBanner ? `url(${equippedBanner.filePath})` : 'none'
+        }}
+      >
+        <div className={styles.previewContent}>
           <AvatarWithFrame
             name={userName}
             frameUrl={equippedFrame?.filePath}
             size={80}
           />
           <div>
-            <div style={{ fontSize: '18px', fontWeight: 'bold', color: equippedColor ? equippedColor.filePath : '#ffffff' }}>
+            <div style={{ fontSize: '18px', fontWeight: 'bold', color: equippedColor ? equippedColor.filePath : 'var(--pf-text)' }}>
               {userName}
             </div>
-            <div style={{ fontSize: '12px', color: '#cbd5e1', marginTop: '4px' }}>
+            <div style={{ fontSize: '12px', color: 'var(--pf-text-secondary)', marginTop: '4px' }}>
               Level {userLevel} • PolyFactory Workshop
             </div>
           </div>
@@ -89,74 +88,69 @@ export const WardrobeCustomizerView: React.FC<WardrobeCustomizerViewProps> = ({
       </div>
 
       {/* Category Tabs */}
-      <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid #1f2937', paddingBottom: '12px', marginBottom: '20px' }}>
+      <div className={styles.tabsRow}>
         <button
           onClick={() => setActiveTab('FRAME')}
-          style={{ padding: '8px 16px', borderRadius: '6px', border: 'none', backgroundColor: activeTab === 'FRAME' ? '#f97316' : '#1e293b', color: '#fff', fontSize: '13px', cursor: 'pointer' }}
+          className={`${styles.tabBtn} ${activeTab === 'FRAME' ? styles.tabBtnActive : ''}`}
         >
           Khung Avatar
         </button>
         <button
           onClick={() => setActiveTab('BANNER')}
-          style={{ padding: '8px 16px', borderRadius: '6px', border: 'none', backgroundColor: activeTab === 'BANNER' ? '#f97316' : '#1e293b', color: '#fff', fontSize: '13px', cursor: 'pointer' }}
+          className={`${styles.tabBtn} ${activeTab === 'BANNER' ? styles.tabBtnActive : ''}`}
         >
           Khung Bìa
         </button>
         <button
           onClick={() => setActiveTab('COLOR')}
-          style={{ padding: '8px 16px', borderRadius: '6px', border: 'none', backgroundColor: activeTab === 'COLOR' ? '#f97316' : '#1e293b', color: '#fff', fontSize: '13px', cursor: 'pointer' }}
+          className={`${styles.tabBtn} ${activeTab === 'COLOR' ? styles.tabBtnActive : ''}`}
         >
           Màu Tên
         </button>
       </div>
 
       {/* Inventory Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '12px' }}>
+      <div className={styles.grid}>
         {filteredItems.map((item) => {
           const isLocked = !item.isUnlocked && userLevel < item.requiredLevel;
 
           return (
             <div
               key={item.id}
+              className={`${styles.itemCard} ${item.isEquipped ? styles.itemCardEquipped : ''}`}
               style={{
-                backgroundColor: item.isEquipped ? '#14532d' : '#1e293b',
-                border: `1px solid ${item.isEquipped ? '#22c55e' : getRarityColor(item.rarity)}`,
-                borderRadius: '8px',
-                padding: '14px',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between'
+                borderColor: item.isEquipped ? 'var(--pf-success)' : getRarityColor(item.rarity)
               }}
             >
               <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '13px', fontWeight: 'bold', color: '#ffffff' }}>{item.name}</span>
-                  <span style={{ fontSize: '10px', color: getRarityColor(item.rarity), fontWeight: 'bold' }}>{item.rarity}</span>
+                <div className={styles.itemTop}>
+                  <span className={styles.itemName}>{item.name}</span>
+                  <span className={styles.rarity} style={{ color: getRarityColor(item.rarity) }}>
+                    {item.rarity}
+                  </span>
                 </div>
-                <div style={{ fontSize: '11px', color: '#9ca3af', marginTop: '4px' }}>
+                <div className={styles.itemReq}>
                   {item.requiredLevel > 0 ? `Yêu cầu: Level ${item.requiredLevel}` : 'Vật phẩm mặc định'}
                 </div>
               </div>
 
-              <div style={{ marginTop: '14px' }}>
+              <div className={styles.itemAction}>
                 {isLocked ? (
-                  <button
-                    disabled
-                    style={{ width: '100%', padding: '6px', borderRadius: '4px', border: 'none', backgroundColor: '#374151', color: '#9ca3af', fontSize: '12px', cursor: 'not-allowed' }}
-                  >
-                    🔒 Mở khóa ở Lv.{item.requiredLevel}
+                  <button disabled className={styles.btnLock}>
+                    <Lock size={12} strokeWidth={1.8} />
+                    <span>Mở khóa ở Lv.{item.requiredLevel}</span>
                   </button>
                 ) : item.isEquipped ? (
                   <button
                     onClick={() => onUnequipCosmetic(item.id)}
-                    style={{ width: '100%', padding: '6px', borderRadius: '4px', border: 'none', backgroundColor: '#ef4444', color: '#ffffff', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer' }}
+                    className={styles.btnUnequip}
                   >
                     Tháo Ra
                   </button>
                 ) : (
                   <button
                     onClick={() => onEquipCosmetic(item.id)}
-                    style={{ width: '100%', padding: '6px', borderRadius: '4px', border: 'none', backgroundColor: '#f97316', color: '#ffffff', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer' }}
+                    className={styles.btnEquip}
                   >
                     Trang Bị
                   </button>

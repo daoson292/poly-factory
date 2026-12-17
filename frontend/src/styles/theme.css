@@ -1,0 +1,147 @@
+/* ==========================================================================
+   PolyFactory Design System — Lark / Notion Light-First Operations Portal
+   Single source of truth for all colors, typography, spacing, radii & motion.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Typography */
+  --pf-font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --pf-font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+
+  --pf-type-h1: 600 22px/1.3 var(--pf-font-sans);
+  --pf-type-h2: 600 16px/1.4 var(--pf-font-sans);
+  --pf-type-h3: 600 14px/1.45 var(--pf-font-sans);
+  --pf-type-h4: 600 13px/1.45 var(--pf-font-sans);
+  --pf-type-body: 400 14px/1.55 var(--pf-font-sans);
+  --pf-type-body-sm: 400 13px/1.5 var(--pf-font-sans);
+  --pf-type-label: 500 12px/1.4 var(--pf-font-sans);
+
+  --pf-tracking-h1: -0.02em;
+  --pf-tracking-h2: -0.015em;
+  --pf-tracking-h3: -0.01em;
+  --pf-tracking-h4: 0;
+
+  /* Surfaces — Lark Ops (Default) */
+  --pf-bg: #f4f6f9;
+  --pf-sidebar: #ffffff;
+  --pf-surface: #ffffff;
+  --pf-surface-2: #f7f9fc;
+  --pf-surface-subtle: #f7f9fc;
+  --pf-surface-hover: #edf2fa;
+  --pf-surface-3: #eef2f7;
+
+  /* Borders */
+  --pf-border: #e4e8ef;
+  --pf-border-strong: #cdd5e0;
+
+  /* Text — WCAG AA+ contrast on light surfaces */
+  --pf-text: #1f2329;
+  --pf-text-secondary: #4e5969;
+  --pf-text-muted: #646a73;
+  --pf-text-faint: #86909c;
+  --pf-text-inverse: #ffffff;
+
+  /* Primary Accent — Lark Blue (Default) */
+  --pf-primary: #2563eb;
+  --pf-primary-hover: #1d4ed8;
+  --pf-primary-active: #1e40af;
+  --pf-primary-soft: #eff6ff;
+  --pf-primary-border: #bfdbfe;
+  --pf-primary-ink: #1e40af;
+  --pf-on-primary: #ffffff;
+  --pf-focus-ring: rgba(37, 99, 235, 0.22);
+
+  /* Semantic Status Colors */
+  --pf-success: #15803d;
+  --pf-success-soft: #ecfdf3;
+  --pf-success-border: #bbf7d0;
+  --pf-warning: #b45309;
+  --pf-warning-soft: #fffbeb;
+  --pf-warning-border: #fde68a;
+  --pf-danger: #b91c1c;
+  --pf-danger-soft: #fef2f2;
+  --pf-danger-border: #fecaca;
+  --pf-info: #1d4ed8;
+  --pf-info-soft: #eff6ff;
+  --pf-info-border: #bfdbfe;
+
+  /* Spacing scale (4px grid) */
+  --pf-space-1: 4px;
+  --pf-space-2: 8px;
+  --pf-space-3: 12px;
+  --pf-space-4: 16px;
+  --pf-space-5: 20px;
+  --pf-space-6: 24px;
+  --pf-space-8: 32px;
+
+  /* Radii */
+  --pf-radius-sm: 6px;
+  --pf-radius-control: 8px;
+  --pf-radius-card: 12px;
+  --pf-radius-full: 999px;
+
+  /* Elevation — flat with subtle lift only on overlays */
+  --pf-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --pf-shadow-popover: 0 10px 30px rgba(15, 23, 42, 0.1);
+  --pf-shadow-modal: 0 20px 50px rgba(15, 23, 42, 0.16);
+  --pf-overlay: rgba(15, 23, 42, 0.42);
+
+  /* Layout */
+  --pf-sidebar-width: 248px;
+  --pf-topbar-height: 56px;
+  --pf-bottomnav-height: 62px;
+  --pf-content-max: 1180px;
+
+  /* Motion */
+  --pf-duration-fast: 120ms;
+  --pf-duration-base: 180ms;
+  --pf-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Z-index layers */
+  --pf-z-sticky: 10;
+  --pf-z-topbar: 20;
+  --pf-z-sidebar: 30;
+  --pf-z-bottomnav: 40;
+  --pf-z-popover: 50;
+  --pf-z-drawer: 70;
+  --pf-z-modal: 90;
+  --pf-z-toast: 110;
+}
+
+/* Optional Style Modifier: Notion Warm (flat white canvas + warm off-white sidebar) */
+[data-surface="notion"] {
+  --pf-bg: #ffffff;
+  --pf-sidebar: #f7f7f5;
+  --pf-surface: #ffffff;
+  --pf-surface-2: #f7f7f5;
+  --pf-surface-subtle: #f7f7f5;
+  --pf-surface-hover: #efefeb;
+  --pf-surface-3: #f1f1ed;
+  --pf-border: #e8e7e3;
+  --pf-border-strong: #d6d5cf;
+  --pf-shadow-card: none;
+  --pf-radius-card: 10px;
+}
+
+/* Optional Accent Modifier: Cam FPT trầm */
+[data-accent="orange"] {
+  --pf-primary: #c2410c;
+  --pf-primary-hover: #9a3412;
+  --pf-primary-active: #7c2d12;
+  --pf-primary-soft: #fff4ed;
+  --pf-primary-border: #fed7aa;
+  --pf-primary-ink: #9a3412;
+  --pf-focus-ring: rgba(194, 65, 12, 0.22);
+}
+
+/* Print Styles for Verify Certificate */
+@media print {
+  [data-no-print="true"] {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+}

@@ -1,0 +1,199 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pf-space-24, 24px);
+}
+
+.header {
+  text-align: center;
+}
+
+.headerTitle {
+  margin: 0 0 6px 0;
+  font-size: 24px;
+  color: var(--pf-medal-gold);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.headerDesc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--pf-text-muted);
+}
+
+.trackSelector {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.trackBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  border-radius: var(--pf-radius-full, 999px);
+  border: 1px solid var(--pf-border);
+  background: var(--pf-surface);
+  color: var(--pf-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--pf-duration-fast, 120ms);
+}
+
+.trackBtn:hover {
+  border-color: var(--pf-border-strong);
+  color: var(--pf-text);
+}
+
+.trackBtnActive {
+  background: var(--pf-primary);
+  color: var(--pf-on-primary, #ffffff);
+  border-color: var(--pf-primary);
+  box-shadow: var(--pf-shadow-primary);
+}
+
+/* Podium */
+.podiumContainer {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 16px;
+  padding: 36px 16px 16px 16px;
+  background: var(--pf-surface);
+  border-radius: var(--pf-radius-xl, 16px);
+  border: 1px solid var(--pf-border);
+  box-shadow: var(--pf-shadow-sm);
+}
+
+.podiumCol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 140px;
+}
+
+.podiumName {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--pf-text);
+  margin-top: 8px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 130px;
+}
+
+.podiumMetric {
+  font-size: 11px;
+  color: var(--pf-text-muted);
+  font-family: var(--pf-font-mono);
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+
+.podiumPillar {
+  width: 100%;
+  border-radius: var(--pf-radius-md, 10px) var(--pf-radius-md, 10px) 0 0;
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-family: var(--pf-font-mono);
+}
+
+.pillarGold {
+  height: 120px;
+  background: var(--pf-medal-gold);
+  color: #ffffff;
+  font-size: 28px;
+  box-shadow: 0 -4px 20px rgba(183, 121, 0, 0.35);
+}
+
+.pillarSilver {
+  height: 80px;
+  background: var(--pf-medal-silver);
+  color: #ffffff;
+  font-size: 22px;
+}
+
+.pillarBronze {
+  height: 60px;
+  background: var(--pf-medal-bronze);
+  color: #ffffff;
+  font-size: 20px;
+}
+
+/* Rest Table */
+.tableCard {
+  background: var(--pf-surface);
+  border-radius: var(--pf-radius-lg, 12px);
+  border: 1px solid var(--pf-border);
+  padding: 16px;
+  overflow-x: auto;
+  box-shadow: var(--pf-shadow-sm);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+
+.table thead tr {
+  border-bottom: 1px solid var(--pf-border);
+  background: var(--pf-surface-2);
+}
+
+.table th {
+  padding: 10px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--pf-text-muted);
+  text-transform: uppercase;
+}
+
+.table tbody tr {
+  border-bottom: 1px solid var(--pf-border);
+}
+
+.table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.table td {
+  padding: 12px 14px;
+  color: var(--pf-text);
+}
+
+.rankNumber {
+  font-family: var(--pf-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--pf-text-muted);
+}
+
+.posPill {
+  background: var(--pf-surface-2);
+  border: 1px solid var(--pf-border);
+  color: var(--pf-text-secondary);
+  padding: 2px 6px;
+  border-radius: var(--pf-radius-xs, 6px);
+  font-size: 11px;
+  font-family: var(--pf-font-mono);
+}
+
+.metricVal {
+  color: var(--pf-success);
+  font-weight: 700;
+  font-family: var(--pf-font-mono);
+  font-variant-numeric: tabular-nums;
+}

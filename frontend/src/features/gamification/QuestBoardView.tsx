@@ -1,4 +1,11 @@
 import React from 'react';
+import styles from './QuestBoardView.module.css';
+import {
+  Zap,
+  Trophy,
+  CheckCheck,
+  Gift
+} from 'lucide-react';
 
 export interface QuestItem {
   id: string;
@@ -23,52 +30,58 @@ export const QuestBoardView: React.FC<QuestBoardViewProps> = ({
   const dailyQuests = quests.filter(q => q.type === 'DAILY');
   const weeklyQuests = quests.filter(q => q.type === 'WEEKLY');
 
-  const renderQuestSection = (title: string, list: QuestItem[]) => (
-    <div style={{ marginBottom: '24px' }}>
-      <h4 style={{ margin: '0 0 12px 0', fontSize: '15px', color: '#f97316' }}>{title}</h4>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+  const renderQuestSection = (
+    title: string,
+    Icon: React.ComponentType<{ size?: number; strokeWidth?: number }>,
+    list: QuestItem[]
+  ) => (
+    <div className={styles.section}>
+      <h4 className={styles.sectionTitle}>
+        <Icon size={16} strokeWidth={1.8} />
+        <span>{title}</span>
+      </h4>
+      <div className={styles.questsList}>
         {list.map((q) => {
           const progressPercent = Math.min(100, Math.round((q.currentCount / q.targetCount) * 100));
 
           return (
             <div
               key={q.id}
-              style={{
-                backgroundColor: '#1f2937',
-                border: `1px solid ${q.isCompleted ? '#059669' : '#374151'}`,
-                borderRadius: '8px',
-                padding: '14px 16px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: '12px'
-              }}
+              className={`${styles.questCard} ${q.isCompleted ? styles.questCardCompleted : ''}`}
             >
-              <div style={{ flex: 1, minWidth: '200px' }}>
-                <div style={{ fontWeight: '600', color: '#ffffff', fontSize: '14px' }}>{q.title}</div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '6px' }}>
-                  <div style={{ flex: 1, maxWidth: '240px', height: '6px', backgroundColor: '#374151', borderRadius: '3px', overflow: 'hidden' }}>
-                    <div style={{ width: `${progressPercent}%`, height: '100%', backgroundColor: q.isCompleted ? '#10b981' : '#f97316' }} />
+              <div className={styles.questInfo}>
+                <div className={styles.questTitle}>{q.title}</div>
+                <div className={styles.progressRow}>
+                  <div className={styles.progressTrack}>
+                    <div
+                      className={`${styles.progressFill} ${q.isCompleted ? styles.progressFillCompleted : ''}`}
+                      style={{ width: `${progressPercent}%` }}
+                    />
                   </div>
-                  <span style={{ fontSize: '11px', color: '#cbd5e1' }}>
+                  <span className={styles.progressText}>
                     {q.currentCount} / {q.targetCount} ({progressPercent}%)
                   </span>
                 </div>
               </div>
 
-              <div>
+              <div className={styles.actionArea}>
                 {q.isClaimed ? (
-                  <span style={{ fontSize: '12px', color: '#6b7280', fontWeight: 'bold' }}>✓ Đã Nhận</span>
+                  <span className={styles.claimedBadge}>
+                    <CheckCheck size={14} strokeWidth={1.8} />
+                    <span>Đã Nhận</span>
+                  </span>
                 ) : q.isCompleted ? (
                   <button
                     onClick={() => onClaimReward(q.id)}
-                    style={{ padding: '6px 14px', backgroundColor: '#10b981', color: '#ffffff', border: 'none', borderRadius: '6px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer' }}
+                    className={styles.claimBtn}
                   >
-                    🎁 Nhận +{q.expReward} EXP
+                    <Gift size={14} strokeWidth={1.8} />
+                    <span>Nhận +{q.expReward} EXP</span>
                   </button>
                 ) : (
-                  <span style={{ fontSize: '12px', color: '#f97316', fontWeight: 'bold' }}>+{q.expReward} EXP</span>
+                  <span className={styles.rewardPending}>
+                    +{q.expReward} EXP
+                  </span>
                 )}
               </div>
             </div>
@@ -79,14 +92,16 @@ export const QuestBoardView: React.FC<QuestBoardViewProps> = ({
   );
 
   return (
-    <div style={{ backgroundColor: '#111827', borderRadius: '12px', border: '1px solid #1f2937', padding: '24px' }}>
-      <h3 style={{ margin: '0 0 6px 0', fontSize: '18px', color: '#ffffff' }}>Trung Tâm Nhiệm Vụ (Quest Board)</h3>
-      <p style={{ margin: '0 0 20px 0', fontSize: '13px', color: '#9ca3af' }}>
-        Hoàn thành các mốc mục tiêu hằng ngày và hằng tuần để nhận thưởng EXP liên tục.
-      </p>
+    <div className={styles.container}>
+      <div className={styles.header}>
+        <h3>Trung Tâm Nhiệm Vụ (Quest Board)</h3>
+        <p>
+          Hoàn thành các mốc mục tiêu hằng ngày và hằng tuần để nhận thưởng EXP liên tục.
+        </p>
+      </div>
 
-      {renderQuestSection('⚡ Nhiệm Vụ Hằng Ngày (Xoay vòng 00:00)', dailyQuests)}
-      {renderQuestSection('🏆 Nhiệm Vụ Hằng Tuần (Chốt Chủ Nhật 23:59)', weeklyQuests)}
+      {renderQuestSection('Nhiệm Vụ Hằng Ngày (Xoay vòng 00:00)', Zap, dailyQuests)}
+      {renderQuestSection('Nhiệm Vụ Hằng Tuần (Chốt Chủ Nhật 23:59)', Trophy, weeklyQuests)}
     </div>
   );
 };

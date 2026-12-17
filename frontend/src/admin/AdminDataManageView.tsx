@@ -143,9 +143,9 @@ export const AdminDataManageView: React.FC<AdminDataManageViewProps> = ({
                   <td style={{ padding: '10px', display: 'flex', gap: '6px' }}>
                     <button
                       onClick={() => setSelectedUserForExp(m)}
-                      style={{ padding: '4px 8px', fontSize: '11px', backgroundColor: '#374151', color: '#38bdf8', border: '1px solid #475569', borderRadius: '4px', cursor: 'pointer' }}
+                      style={{ padding: '4px 8px', fontSize: '11px', backgroundColor: '#374151', color: '#38bdf8', border: '1px solid #475569', borderRadius: '4px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                     >
-                      ⚡ Chỉnh EXP
+                      Chỉnh EXP
                     </button>
                     {m.status !== 'LOCKED' ? (
                       <button

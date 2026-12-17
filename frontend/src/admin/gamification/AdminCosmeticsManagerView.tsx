@@ -35,7 +35,7 @@ export const AdminCosmeticsManagerView: React.FC<AdminCosmeticsManagerViewProps>
   const handleAward = async (e: React.FormEvent) => {
     e.preventDefault();
     await onMassAwardCosmetic(awardCosmeticId, targetType, targetIdentifier);
-    setAwardMsg(`✅ Đã trao tặng thành công cho ${targetType === 'TEAM' ? 'Team' : 'Thành viên'} ${targetIdentifier}!`);
+    setAwardMsg(`Đã trao tặng thành công cho ${targetType === 'TEAM' ? 'Team' : 'Thành viên'} ${targetIdentifier}!`);
     setTimeout(() => setAwardMsg(null), 3000);
   };
 
@@ -129,7 +129,7 @@ export const AdminCosmeticsManagerView: React.FC<AdminCosmeticsManagerViewProps>
 
       {/* Mass Awarding Form */}
       <div style={{ backgroundColor: '#0f172a', border: '1px solid #1e293b', borderRadius: '10px', padding: '20px' }}>
-        <h4 style={{ margin: '0 0 16px 0', fontSize: '16px', color: '#ffffff' }}>🎁 Trao Thưởng Vật Phẩm Hàng Loạt</h4>
+        <h4 style={{ margin: '0 0 16px 0', fontSize: '16px', color: '#ffffff' }}>Trao Thưởng Vật Phẩm Hàng Loạt</h4>
 
         {awardMsg && (
           <div style={{ backgroundColor: '#064e3b', color: '#6ee7b7', padding: '10px 14px', borderRadius: '6px', fontSize: '13px', marginBottom: '14px' }}>

@@ -1,0 +1,114 @@
+/* ==========================================================================
+   Projects Workspace — Master-Detail 2-Column Layout
+   ========================================================================== */
+
+.workspace {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.projectListRail {
+  background: var(--pf-surface);
+  border: 1px solid var(--pf-border);
+  border-radius: var(--pf-radius-card);
+  box-shadow: var(--pf-shadow-card);
+  overflow: hidden;
+  position: sticky;
+  top: 76px;
+}
+
+.railHeader {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--pf-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.railItems {
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  gap: 4px;
+}
+
+.railItem {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.railItem:hover {
+  background: var(--pf-surface-subtle);
+}
+
+.railItemActive {
+  background: var(--pf-primary-soft);
+  border-color: var(--pf-primary-border);
+}
+
+.railCodeRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.railCode {
+  font-family: var(--pf-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--pf-text-muted);
+}
+
+.railItemActive .railCode {
+  color: var(--pf-primary);
+}
+
+.railTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pf-text);
+  line-height: 1.35;
+}
+
+.railMeta {
+  font-size: 11px;
+  color: var(--pf-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mobileProjectPicker {
+  display: none;
+}
+
+.detailCol {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (max-width: 960px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .projectListRail {
+    display: none;
+  }
+
+  .mobileProjectPicker {
+    display: block;
+  }
+}

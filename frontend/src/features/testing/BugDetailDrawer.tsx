@@ -1,5 +1,14 @@
 import React, { useState } from 'react';
 import { BugItem } from '../../types';
+import styles from './BugDetailDrawer.module.css';
+import {
+  X,
+  AlertTriangle,
+  Shield,
+  Check,
+  Lock,
+  RotateCcw
+} from 'lucide-react';
 
 interface BugDetailDrawerProps {
   bug: BugItem | null;
@@ -14,7 +23,7 @@ interface BugDetailDrawerProps {
 export const BugDetailDrawer: React.FC<BugDetailDrawerProps> = ({
   bug,
   currentUserId,
-  isProjectLead,
+  isProjectLead: _isProjectLead,
   onClose,
   onResolveBug,
   onVerifyAndCloseBug,
@@ -60,112 +69,116 @@ export const BugDetailDrawer: React.FC<BugDetailDrawerProps> = ({
   };
 
   return (
-    <div style={{ position: 'fixed', top: 0, right: 0, bottom: 0, width: '100%', maxWidth: '480px', backgroundColor: '#111827', borderLeft: '1px solid #1f2937', padding: '24px', zIndex: 1000, boxShadow: '-4px 0 24px rgba(0,0,0,0.5)', overflowY: 'auto' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-        <span style={{ fontSize: '13px', fontWeight: 'bold', color: '#f97316' }}>{bug.code}</span>
-        <button onClick={onClose} style={{ background: 'transparent', border: 'none', color: '#9ca3af', fontSize: '20px', cursor: 'pointer' }}>✕</button>
-      </div>
+    <>
+      <div className={styles.backdrop} onClick={onClose} />
+      <div className={styles.drawer} role="dialog" aria-modal="true">
+        <div className={styles.topBar}>
+          <span className={styles.bugCode}>{bug.code}</span>
+          <button onClick={onClose} className={styles.closeBtn} aria-label="Close drawer">
+            <X size={18} strokeWidth={1.8} />
+          </button>
+        </div>
 
-      <h3 style={{ margin: '0 0 10px 0', fontSize: '18px', color: '#ffffff' }}>{bug.title}</h3>
+        <h3 className={styles.title}>{bug.title}</h3>
 
-      {errorBanner && (
-        <div style={{ backgroundColor: '#451a1a', border: '1px solid #ef4444', color: '#fca5a5', padding: '10px 14px', borderRadius: '6px', fontSize: '12px', marginBottom: '16px' }}>
-          ⚠️ {errorBanner}
-        </div>
-      )}
-
-      {/* Meta details */}
-      <div style={{ backgroundColor: '#1f2937', padding: '14px', borderRadius: '8px', fontSize: '13px', display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '20px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-          <span style={{ color: '#9ca3af' }}>Mức độ:</span>
-          <span style={{ fontWeight: 'bold', color: '#ef4444' }}>{bug.severity}</span>
-        </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-          <span style={{ color: '#9ca3af' }}>Trạng thái:</span>
-          <span style={{ fontWeight: 'bold', color: '#38bdf8' }}>{bug.status}</span>
-        </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-          <span style={{ color: '#9ca3af' }}>Tester báo lỗi:</span>
-          <span style={{ color: '#ffffff' }}>{bug.reporterName} (+10 EXP)</span>
-        </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-          <span style={{ color: '#9ca3af' }}>Dev nhận sửa:</span>
-          <span style={{ color: '#ffffff' }}>{bug.fixerName || 'Chưa gán'}</span>
-        </div>
-        {bug.fixReference && (
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span style={{ color: '#9ca3af' }}>Mã sửa (PR/SHA):</span>
-            <span style={{ color: '#10b981', fontFamily: 'monospace' }}>{bug.fixReference}</span>
+        {errorBanner && (
+          <div className={styles.errorBanner}>
+            <AlertTriangle size={15} strokeWidth={1.8} />
+            <span>{errorBanner}</span>
           </div>
         )}
-      </div>
 
-      {/* 4-Eyes Rule Banner */}
-      <div style={{ backgroundColor: '#1e293b', border: '1px solid #334155', borderRadius: '8px', padding: '12px', fontSize: '12px', color: '#cbd5e1', marginBottom: '20px' }}>
-        🛡️ <strong>Quy tắc 4 mắt (4-Eyes Rule):</strong> Dev báo <em>RESOLVED</em> kèm link PR; Tester độc lập kiểm tra thực tế rồi mới được bấm <em>CLOSED</em> (+5 EXP cho Dev).
-      </div>
-
-      {/* Action controls according to status */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-        {bug.status === 'OPEN' || bug.status === 'IN_PROGRESS' ? (
-          <div>
-            <label style={{ display: 'block', fontSize: '12px', color: '#cbd5e1', marginBottom: '6px' }}>
-              Commit SHA / Link PR đã sửa (Bắt buộc theo BR-303):
-            </label>
-            <input
-              type="text"
-              placeholder="https://github.com/.../pull/12 hoặc sha 7a9f1b2"
-              value={fixRefInput}
-              onChange={(e) => setFixRefInput(e.target.value)}
-              style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: '6px', border: '1px solid #374151', backgroundColor: '#1e293b', color: '#fff', fontSize: '13px', marginBottom: '10px' }}
-            />
-            <button
-              onClick={handleResolve}
-              style={{ width: '100%', padding: '10px', backgroundColor: '#059669', color: '#ffffff', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer', fontSize: '13px' }}
-            >
-              ✓ Đã Sửa Xong (Chuyển sang RESOLVED)
-            </button>
+        {/* Meta details */}
+        <div className={styles.metaCard}>
+          <div className={styles.metaRow}>
+            <span className={styles.metaLabel}>Mức độ:</span>
+            <span className={styles.metaVal} style={{ color: 'var(--pf-danger)', fontWeight: 700 }}>
+              {bug.severity}
+            </span>
           </div>
-        ) : null}
+          <div className={styles.metaRow}>
+            <span className={styles.metaLabel}>Trạng thái:</span>
+            <span className={styles.metaVal} style={{ color: 'var(--pf-info)', fontWeight: 700 }}>
+              {bug.status}
+            </span>
+          </div>
+          <div className={styles.metaRow}>
+            <span className={styles.metaLabel}>Tester báo lỗi:</span>
+            <span className={styles.metaVal}>{bug.reporterName} (+10 EXP)</span>
+          </div>
+          <div className={styles.metaRow}>
+            <span className={styles.metaLabel}>Dev nhận sửa:</span>
+            <span className={styles.metaVal}>{bug.fixerName || 'Chưa gán'}</span>
+          </div>
+          {bug.fixReference && (
+            <div className={styles.metaRow}>
+              <span className={styles.metaLabel}>Mã sửa (PR/SHA):</span>
+              <span className={styles.metaVal} style={{ color: 'var(--pf-success)', fontFamily: 'var(--pf-font-mono)' }}>
+                {bug.fixReference}
+              </span>
+            </div>
+          )}
+        </div>
 
-        {bug.status === 'RESOLVED' ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            <button
-              onClick={handleClose}
-              disabled={isFixer}
-              style={{
-                width: '100%',
-                padding: '10px',
-                backgroundColor: isFixer ? '#4b5563' : '#10b981',
-                color: '#ffffff',
-                border: 'none',
-                borderRadius: '6px',
-                fontWeight: 'bold',
-                cursor: isFixer ? 'not-allowed' : 'pointer',
-                fontSize: '13px'
-              }}
-            >
-              {isFixer ? 'Khóa nghiệm thu (Bạn là Dev sửa)' : '🔒 Nghiệm Thu & Đóng Bug (CLOSED +5 EXP Dev)'}
-            </button>
+        {/* 4-Eyes Rule Banner */}
+        <div className={styles.ruleCard}>
+          <Shield size={16} strokeWidth={1.8} style={{ flexShrink: 0, marginTop: 2 }} />
+          <div className={styles.ruleText}>
+            <strong>Quy tắc 4 mắt (4-Eyes Rule):</strong> Dev báo <em>RESOLVED</em> kèm link PR; Tester độc lập kiểm tra thực tế rồi mới được bấm <em>CLOSED</em> (+5 EXP cho Dev).
+          </div>
+        </div>
 
+        {/* Action controls according to status */}
+        <div className={styles.actionsContainer}>
+          {(bug.status === 'OPEN' || bug.status === 'IN_PROGRESS') && (
             <div>
+              <label className={styles.label}>
+                Commit SHA / Link PR đã sửa (Bắt buộc theo BR-303):
+              </label>
               <input
                 type="text"
-                placeholder="Lý do mở lại (vẫn lỗi ở bước 2)..."
-                value={reopenReasonInput}
-                onChange={(e) => setReopenReasonInput(e.target.value)}
-                style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: '6px', border: '1px solid #374151', backgroundColor: '#1e293b', color: '#fff', fontSize: '13px', marginBottom: '6px' }}
+                placeholder="https://github.com/.../pull/12 hoặc sha 7a9f1b2"
+                value={fixRefInput}
+                onChange={(e) => setFixRefInput(e.target.value)}
+                className={styles.inputField}
               />
-              <button
-                onClick={handleReopen}
-                style={{ width: '100%', padding: '8px', backgroundColor: '#7f1d1d', color: '#fca5a5', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer', fontSize: '12px' }}
-              >
-                ↩️ Mở Lại Bug (REOPENED - Thu hồi 5 EXP)
+              <button onClick={handleResolve} className={styles.btnPrimary}>
+                <Check size={15} strokeWidth={1.8} />
+                <span>Đã Sửa Xong (Chuyển sang RESOLVED)</span>
               </button>
             </div>
-          </div>
-        ) : null}
+          )}
+
+          {bug.status === 'RESOLVED' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <button
+                onClick={handleClose}
+                disabled={isFixer}
+                className={`${styles.btnPrimary} ${isFixer ? styles.btnDisabled : ''}`}
+              >
+                <Lock size={15} strokeWidth={1.8} />
+                <span>
+                  {isFixer ? 'Khóa nghiệm thu (Bạn là Dev sửa)' : 'Nghiệm Thu & Đóng Bug (CLOSED +5 EXP Dev)'}
+                </span>
+              </button>
+
+              <div>
+                <input
+                  type="text"
+                  placeholder="Lý do mở lại (vẫn lỗi ở bước 2)..."
+                  value={reopenReasonInput}
+                  onChange={(e) => setReopenReasonInput(e.target.value)}
+                  className={styles.inputField}
+                />
+                <button onClick={handleReopen} className={styles.btnDangerSoft}>
+                  <RotateCcw size={14} strokeWidth={1.8} />
+                  <span>Mở Lại Bug (REOPENED - Thu hồi 5 EXP)</span>
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
-    </div>
+    </>
   );
 };

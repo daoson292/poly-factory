@@ -1,0 +1,167 @@
+.container {
+  background: var(--pf-surface);
+  border-radius: var(--pf-radius-lg, 12px);
+  border: 1px solid var(--pf-border);
+  padding: 24px;
+  box-shadow: var(--pf-shadow-sm);
+}
+
+.header {
+  margin-bottom: var(--pf-space-20, 20px);
+}
+
+.header h3 {
+  margin: 0 0 6px 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--pf-text);
+  letter-spacing: var(--pf-tracking-h3, -0.02em);
+}
+
+.header p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--pf-text-muted);
+}
+
+.section {
+  margin-bottom: var(--pf-space-24, 24px);
+}
+
+.section:last-child {
+  margin-bottom: 0;
+}
+
+.sectionTitle {
+  margin: 0 0 var(--pf-space-12, 12px) 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--pf-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.questsList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pf-space-10, 10px);
+}
+
+.questCard {
+  background: var(--pf-surface-2);
+  border: 1px solid var(--pf-border);
+  border-radius: var(--pf-radius-md, 10px);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  transition: all var(--pf-duration-fast, 120ms);
+}
+
+.questCard:hover {
+  border-color: var(--pf-border-strong);
+}
+
+.questCardCompleted {
+  border-color: var(--pf-success);
+}
+
+.questInfo {
+  flex: 1;
+  min-width: 220px;
+}
+
+.questTitle {
+  font-weight: 600;
+  color: var(--pf-text);
+  font-size: 14px;
+}
+
+.progressRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.progressTrack {
+  flex: 1;
+  max-width: 240px;
+  height: 6px;
+  background: var(--pf-surface-3);
+  border-radius: var(--pf-radius-full, 999px);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--pf-primary);
+  border-radius: inherit;
+  transition: width var(--pf-duration-slow, 220ms) var(--pf-ease-standard);
+}
+
+.progressFillCompleted {
+  background: var(--pf-success);
+}
+
+.progressText {
+  font-size: 11px;
+  color: var(--pf-text-muted);
+  font-family: var(--pf-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.actionArea {
+  display: flex;
+  align-items: center;
+}
+
+.claimedBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--pf-text-faint);
+  font-weight: 600;
+  background: var(--pf-surface-3);
+  padding: 4px 10px;
+  border-radius: var(--pf-radius-xs, 6px);
+}
+
+.claimBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: var(--pf-success);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--pf-radius-control, 9px);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--pf-shadow-sm);
+  transition: all var(--pf-duration-fast, 120ms);
+}
+
+.claimBtn:hover {
+  filter: brightness(1.08);
+}
+
+.claimBtn:active {
+  transform: translateY(0.5px);
+}
+
+.rewardPending {
+  font-size: 12px;
+  color: var(--pf-primary);
+  font-weight: 700;
+  font-family: var(--pf-font-mono);
+  font-variant-numeric: tabular-nums;
+  background: var(--pf-primary-soft);
+  padding: 4px 10px;
+  border-radius: var(--pf-radius-xs, 6px);
+}

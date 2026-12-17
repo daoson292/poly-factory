@@ -1,4 +1,6 @@
 import React from 'react';
+import styles from './ServerDashboardView.module.css';
+import { HardDrive, Cpu, Database } from 'lucide-react';
 
 interface ServerMetrics {
   cpuUsagePercent: number;
@@ -17,62 +19,89 @@ export const ServerDashboardView: React.FC<ServerDashboardViewProps> = ({ metric
   const ramPercent = Math.round((metrics.memoryUsedMb / metrics.memoryLimitMb) * 100);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      <div style={{ marginBottom: '6px' }}>
-        <h2 style={{ margin: 0, fontSize: '20px', color: '#ffffff' }}>Giám Sát Hạ Tầng & Phần Cứng Server</h2>
-        <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: '#94a3b8' }}>
+    <div className={styles.container}>
+      <div className={styles.header}>
+        <h2>Giám Sát Hạ Tầng & Phần Cứng Server</h2>
+        <p>
           Đảm bảo toàn bộ hệ thống vận hành trong giới hạn RAM trần ≤ 1.2 GB (NFR-polyfactory-030).
         </p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
+      <div className={styles.grid}>
         {/* RAM Metric Card */}
-        <div style={{ backgroundColor: '#0f172a', border: '1px solid #1e293b', borderRadius: '10px', padding: '20px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '13px', color: '#94a3b8', fontWeight: 'bold' }}>TỔNG RAM DOCKER COMPOSE</span>
-            <span style={{ fontSize: '18px' }}>💾</span>
+        <div className={styles.card}>
+          <div className={styles.cardHead}>
+            <span className={styles.cardLabel}>Tổng RAM Docker Compose</span>
+            <div className={styles.iconCircle}>
+              <HardDrive size={18} strokeWidth={1.8} />
+            </div>
           </div>
-          <div style={{ fontSize: '24px', fontWeight: 'bold', color: ramPercent > 85 ? '#ef4444' : '#10b981', margin: '12px 0 6px 0' }}>
+          <div
+            className={styles.metricValue}
+            style={{ color: ramPercent > 85 ? 'var(--pf-danger)' : 'var(--pf-success)' }}
+          >
             {metrics.memoryUsedMb} MB / {metrics.memoryLimitMb} MB
           </div>
-          <div style={{ width: '100%', height: '8px', backgroundColor: '#1e293b', borderRadius: '4px', overflow: 'hidden' }}>
-            <div style={{ width: `${ramPercent}%`, height: '100%', backgroundColor: ramPercent > 85 ? '#ef4444' : '#10b981' }} />
+          <div className={styles.progressBarTrack}>
+            <div
+              className={styles.progressBarFill}
+              style={{
+                width: `${ramPercent}%`,
+                backgroundColor: ramPercent > 85 ? 'var(--pf-danger)' : 'var(--pf-success)'
+              }}
+            />
           </div>
-          <div style={{ fontSize: '11px', color: '#64748b', marginTop: '8px' }}>
+          <div className={styles.cardSub}>
             Giới hạn: Postgres (400M) • Backend (600M) • Nginx (100M)
           </div>
         </div>
 
         {/* CPU Metric Card */}
-        <div style={{ backgroundColor: '#0f172a', border: '1px solid #1e293b', borderRadius: '10px', padding: '20px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '13px', color: '#94a3b8', fontWeight: 'bold' }}>TẢI CPU</span>
-            <span style={{ fontSize: '18px' }}>⚡</span>
+        <div className={styles.card}>
+          <div className={styles.cardHead}>
+            <span className={styles.cardLabel}>Tải CPU</span>
+            <div className={styles.iconCircle}>
+              <Cpu size={18} strokeWidth={1.8} color="var(--pf-info)" />
+            </div>
           </div>
-          <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#38bdf8', margin: '12px 0 6px 0' }}>
+          <div className={styles.metricValue} style={{ color: 'var(--pf-info)' }}>
             {metrics.cpuUsagePercent}%
           </div>
-          <div style={{ width: '100%', height: '8px', backgroundColor: '#1e293b', borderRadius: '4px', overflow: 'hidden' }}>
-            <div style={{ width: `${metrics.cpuUsagePercent}%`, height: '100%', backgroundColor: '#38bdf8' }} />
+          <div className={styles.progressBarTrack}>
+            <div
+              className={styles.progressBarFill}
+              style={{
+                width: `${metrics.cpuUsagePercent}%`,
+                backgroundColor: 'var(--pf-info)'
+              }}
+            />
           </div>
-          <div style={{ fontSize: '11px', color: '#64748b', marginTop: '8px' }}>
+          <div className={styles.cardSub}>
             CPU 2 vCPU Intel Xeon máy chủ xưởng P407
           </div>
         </div>
 
         {/* Postgres Pool Card */}
-        <div style={{ backgroundColor: '#0f172a', border: '1px solid #1e293b', borderRadius: '10px', padding: '20px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '13px', color: '#94a3b8', fontWeight: 'bold' }}>POSTGRESQL CONNECTION POOL</span>
-            <span style={{ fontSize: '18px' }}>🐘</span>
+        <div className={styles.card}>
+          <div className={styles.cardHead}>
+            <span className={styles.cardLabel}>PostgreSQL Connection Pool</span>
+            <div className={styles.iconCircle}>
+              <Database size={18} strokeWidth={1.8} color="var(--pf-violet)" />
+            </div>
           </div>
-          <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#a855f7', margin: '12px 0 6px 0' }}>
+          <div className={styles.metricValue} style={{ color: 'var(--pf-violet)' }}>
             {metrics.postgresConnections} / {metrics.maxPostgresConnections} Pools
           </div>
-          <div style={{ width: '100%', height: '8px', backgroundColor: '#1e293b', borderRadius: '4px', overflow: 'hidden' }}>
-            <div style={{ width: `${(metrics.postgresConnections / metrics.maxPostgresConnections) * 100}%`, height: '100%', backgroundColor: '#a855f7' }} />
+          <div className={styles.progressBarTrack}>
+            <div
+              className={styles.progressBarFill}
+              style={{
+                width: `${(metrics.postgresConnections / metrics.maxPostgresConnections) * 100}%`,
+                backgroundColor: 'var(--pf-violet)'
+              }}
+            />
           </div>
-          <div style={{ fontSize: '11px', color: '#64748b', marginTop: '8px' }}>
+          <div className={styles.cardSub}>
             Cấu hình Connection Limit = 18 chống tràn tài nguyên
           </div>
         </div>

@@ -1,0 +1,177 @@
+.card {
+  min-width: 0;
+  border: 1px solid var(--pf-border);
+  border-radius: var(--pf-radius-xl, 16px);
+  background: var(--pf-surface);
+  box-shadow: var(--pf-shadow-sm);
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 17px 18px 13px;
+  border-bottom: 1px solid var(--pf-border);
+}
+
+.cardTitle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--pf-text);
+  margin: 0;
+}
+
+.cardTitleIcon {
+  color: var(--pf-text-faint);
+  display: inline-flex;
+}
+
+.projectBody {
+  padding: 13px 16px 15px;
+}
+
+.projectName {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--pf-text);
+}
+
+.projectDesc {
+  margin: 3px 0 0;
+  color: var(--pf-text-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.projectProgress {
+  margin-top: 12px;
+}
+
+.progressTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+  font-size: 11px;
+  color: var(--pf-text-muted);
+}
+
+.progressTop strong {
+  color: var(--pf-text);
+  font-family: var(--pf-font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar {
+  height: 5px;
+  border-radius: var(--pf-radius-full, 999px);
+  background: var(--pf-surface-3);
+  overflow: hidden;
+}
+
+.bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--pf-primary);
+  transition: width var(--pf-speed-normal, 160ms) ease;
+}
+
+.bar.green > span {
+  background: var(--pf-success);
+}
+
+.projectFoot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 11px;
+}
+
+.avatarStack {
+  display: flex;
+  padding-left: 4px;
+}
+
+.stackAvatar {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  margin-left: -4px;
+  border: 2px solid var(--pf-surface);
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 700;
+  background: var(--pf-primary-soft);
+  color: var(--pf-primary-ink);
+}
+
+.stackAvatar.blue {
+  background: var(--pf-info-soft);
+  color: var(--pf-info);
+}
+
+.stackAvatar.green {
+  background: var(--pf-success-soft);
+  color: var(--pf-success);
+}
+
+.stackAvatar.violet {
+  background: var(--pf-violet-soft);
+  color: var(--pf-violet);
+}
+
+.moreAvatar {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  margin-left: -4px;
+  border: 2px solid var(--pf-surface);
+  border-radius: 50%;
+  background: var(--pf-surface-3);
+  color: var(--pf-text-muted);
+  font-family: var(--pf-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.textLink {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--pf-primary);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.textLink:hover {
+  color: var(--pf-primary-hover);
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .projectBody {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .cardHead {
+    padding: 14px 14px 11px;
+  }
+}

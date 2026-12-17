@@ -1,4 +1,10 @@
-import React, { useState } from 'react';
+import React from 'react';
+import styles from './AttendanceAndQualityReportPage.module.css';
+import {
+  BarChart3,
+  FileSpreadsheet,
+  FlaskConical
+} from 'lucide-react';
 
 interface AttendanceMetrics {
   totalScheduledShifts: number;
@@ -31,96 +37,132 @@ export const AttendanceAndQualityReportPage: React.FC<AttendanceAndQualityReport
   onDownloadAttendanceExcel,
   onDownloadTestingExcel
 }) => {
+  const totalAbs = attendanceMetrics.attendedShifts + attendanceMetrics.excusedAbsences + attendanceMetrics.unexcusedAbsences;
+  const attendedPct = totalAbs > 0 ? (attendanceMetrics.attendedShifts / totalAbs) * 100 : 0;
+  const excusedPct = totalAbs > 0 ? (attendanceMetrics.excusedAbsences / totalAbs) * 100 : 0;
+  const unexcusedPct = totalAbs > 0 ? (attendanceMetrics.unexcusedAbsences / totalAbs) * 100 : 0;
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-      <div>
-        <h2 style={{ margin: 0, fontSize: '20px', color: '#ffffff' }}>Báo Cáo Thống Kê & Xuất Dữ Liệu Excel</h2>
-        <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: '#9ca3af' }}>
+    <div className={styles.container}>
+      <div className={styles.pageHeader}>
+        <h2>Báo Cáo Thống Kê & Xuất Dữ Liệu Excel</h2>
+        <p>
           Tách biệt hoàn toàn ca Walk-in khỏi mẫu số chuyên cần theo luật BR-088 SRS v2.2.0.
         </p>
       </div>
 
       {/* Attendance Report Card */}
-      <div style={{ backgroundColor: '#111827', borderRadius: '12px', border: '1px solid #1f2937', padding: '24px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
-          <div>
-            <h3 style={{ margin: 0, fontSize: '17px', color: '#ffffff' }}>📊 Báo Cáo Chuyên Cần 4 Chỉ Số</h3>
-            <span style={{ fontSize: '12px', color: '#10b981', fontWeight: 'bold' }}>
+      <div className={styles.reportCard}>
+        <div className={styles.reportHead}>
+          <div className={styles.reportTitleArea}>
+            <div className={styles.reportTitleRow}>
+              <BarChart3 size={18} strokeWidth={1.8} color="var(--pf-primary)" />
+              <h3>Báo Cáo Chuyên Cần 4 Chỉ Số</h3>
+            </div>
+            <span className={`${styles.rateHighlight} ${styles.rateGreen}`}>
               Tỷ Lệ Chuyên Cần Toàn Xưởng: {attendanceMetrics.attendanceRatePercent}%
             </span>
           </div>
 
-          <button
-            onClick={onDownloadAttendanceExcel}
-            style={{ padding: '8px 16px', backgroundColor: '#059669', color: '#ffffff', border: 'none', borderRadius: '6px', fontSize: '13px', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
-          >
-            📥 Xuất File Excel (.xlsx)
+          <button onClick={onDownloadAttendanceExcel} className={styles.exportBtn}>
+            <FileSpreadsheet size={15} strokeWidth={1.8} />
+            <span>Xuất File Excel (.xlsx)</span>
           </button>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
-          <div style={{ backgroundColor: '#1f2937', padding: '14px', borderRadius: '8px' }}>
-            <div style={{ fontSize: '12px', color: '#9ca3af' }}>Tổng ca đăng ký:</div>
-            <div style={{ fontSize: '20px', fontWeight: 'bold', color: '#ffffff' }}>{attendanceMetrics.totalScheduledShifts}</div>
+        <div className={styles.metricsGrid}>
+          <div className={styles.kpiCard}>
+            <div className={styles.kpiLabel}>Tổng ca đăng ký:</div>
+            <div className={styles.kpiVal}>{attendanceMetrics.totalScheduledShifts}</div>
           </div>
-          <div style={{ backgroundColor: '#1f2937', padding: '14px', borderRadius: '8px' }}>
-            <div style={{ fontSize: '12px', color: '#9ca3af' }}>Ca có mặt theo lịch:</div>
-            <div style={{ fontSize: '20px', fontWeight: 'bold', color: '#10b981' }}>{attendanceMetrics.attendedShifts}</div>
+          <div className={styles.kpiCard}>
+            <div className={styles.kpiLabel}>Ca có mặt theo lịch:</div>
+            <div className={styles.kpiVal} style={{ color: 'var(--pf-success)' }}>
+              {attendanceMetrics.attendedShifts}
+            </div>
           </div>
-          <div style={{ backgroundColor: '#1f2937', padding: '14px', borderRadius: '8px' }}>
-            <div style={{ fontSize: '12px', color: '#9ca3af' }}>Ca tự do (Walk-in):</div>
-            <div style={{ fontSize: '20px', fontWeight: 'bold', color: '#38bdf8' }}>+{attendanceMetrics.walkInShifts}</div>
-            <div style={{ fontSize: '10px', color: '#64748b' }}>(Không tính vào mẫu số)</div>
+          <div className={styles.kpiCard}>
+            <div className={styles.kpiLabel}>Ca tự do (Walk-in):</div>
+            <div className={styles.kpiVal} style={{ color: 'var(--pf-info)' }}>
+              +{attendanceMetrics.walkInShifts}
+            </div>
+            <div className={styles.kpiSub}>(Không tính vào mẫu số)</div>
           </div>
-          <div style={{ backgroundColor: '#1f2937', padding: '14px', borderRadius: '8px' }}>
-            <div style={{ fontSize: '12px', color: '#9ca3af' }}>Vắng có phép:</div>
-            <div style={{ fontSize: '20px', fontWeight: 'bold', color: '#f59e0b' }}>{attendanceMetrics.excusedAbsences}</div>
+          <div className={styles.kpiCard}>
+            <div className={styles.kpiLabel}>Vắng có phép:</div>
+            <div className={styles.kpiVal} style={{ color: 'var(--pf-warning)' }}>
+              {attendanceMetrics.excusedAbsences}
+            </div>
           </div>
-          <div style={{ backgroundColor: '#1f2937', padding: '14px', borderRadius: '8px' }}>
-            <div style={{ fontSize: '12px', color: '#9ca3af' }}>Vắng không phép (-20 EXP):</div>
-            <div style={{ fontSize: '20px', fontWeight: 'bold', color: '#ef4444' }}>{attendanceMetrics.unexcusedAbsences}</div>
+          <div className={styles.kpiCard}>
+            <div className={styles.kpiLabel}>Vắng không phép (-20 EXP):</div>
+            <div className={styles.kpiVal} style={{ color: 'var(--pf-danger)' }}>
+              {attendanceMetrics.unexcusedAbsences}
+            </div>
+          </div>
+        </div>
+
+        {/* Visual Stacked Progress Chart */}
+        <div className={styles.chartContainer}>
+          <div className={styles.chartLabel}>Phân Bổ Ca Chuyên Cần (Attended / Excused / Unexcused):</div>
+          <div className={styles.stackedBar}>
+            <div className={styles.barAttended} style={{ width: `${attendedPct}%` }} title={`Có mặt: ${Math.round(attendedPct)}%`} />
+            <div className={styles.barExcused} style={{ width: `${excusedPct}%` }} title={`Có phép: ${Math.round(excusedPct)}%`} />
+            <div className={styles.barUnexcused} style={{ width: `${unexcusedPct}%` }} title={`Không phép: ${Math.round(unexcusedPct)}%`} />
           </div>
         </div>
       </div>
 
       {/* Testing M17 Quality Report Card */}
-      <div style={{ backgroundColor: '#111827', borderRadius: '12px', border: '1px solid #1f2937', padding: '24px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
-          <div>
-            <h3 style={{ margin: 0, fontSize: '17px', color: '#ffffff' }}>🧪 Báo Cáo Chất Lượng Kiểm Thử M17</h3>
-            <span style={{ fontSize: '12px', color: '#38bdf8', fontWeight: 'bold' }}>
+      <div className={styles.reportCard}>
+        <div className={styles.reportHead}>
+          <div className={styles.reportTitleArea}>
+            <div className={styles.reportTitleRow}>
+              <FlaskConical size={18} strokeWidth={1.8} color="var(--pf-info)" />
+              <h3>Báo Cáo Chất Lượng Kiểm Thử M17</h3>
+            </div>
+            <span className={`${styles.rateHighlight} ${styles.rateBlue}`}>
               Tỷ Lệ Test Pass: {testingMetrics.passRatePercent}%
             </span>
           </div>
 
-          <button
-            onClick={onDownloadTestingExcel}
-            style={{ padding: '8px 16px', backgroundColor: '#059669', color: '#ffffff', border: 'none', borderRadius: '6px', fontSize: '13px', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
-          >
-            📥 Xuất Báo Cáo QA Excel (.xlsx)
+          <button onClick={onDownloadTestingExcel} className={styles.exportBtn}>
+            <FileSpreadsheet size={15} strokeWidth={1.8} />
+            <span>Xuất Báo Cáo QA Excel (.xlsx)</span>
           </button>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
-          <div style={{ backgroundColor: '#1f2937', padding: '14px', borderRadius: '8px' }}>
-            <div style={{ fontSize: '12px', color: '#9ca3af' }}>Tổng số TestCase:</div>
-            <div style={{ fontSize: '20px', fontWeight: 'bold', color: '#ffffff' }}>{testingMetrics.totalTestCases}</div>
+        <div className={styles.metricsGrid}>
+          <div className={styles.kpiCard}>
+            <div className={styles.kpiLabel}>Tổng số TestCase:</div>
+            <div className={styles.kpiVal}>{testingMetrics.totalTestCases}</div>
           </div>
-          <div style={{ backgroundColor: '#1f2937', padding: '14px', borderRadius: '8px' }}>
-            <div style={{ fontSize: '12px', color: '#9ca3af' }}>Đã thực thi (Executed):</div>
-            <div style={{ fontSize: '20px', fontWeight: 'bold', color: '#10b981' }}>{testingMetrics.executedCasesCount}</div>
+          <div className={styles.kpiCard}>
+            <div className={styles.kpiLabel}>Đã thực thi (Executed):</div>
+            <div className={styles.kpiVal} style={{ color: 'var(--pf-success)' }}>
+              {testingMetrics.executedCasesCount}
+            </div>
           </div>
-          <div style={{ backgroundColor: '#1f2937', padding: '14px', borderRadius: '8px' }}>
-            <div style={{ fontSize: '12px', color: '#9ca3af' }}>Tổng số Bug đã bắt:</div>
-            <div style={{ fontSize: '20px', fontWeight: 'bold', color: '#ef4444' }}>{testingMetrics.totalBugsReported}</div>
+          <div className={styles.kpiCard}>
+            <div className={styles.kpiLabel}>Tổng số Bug đã bắt:</div>
+            <div className={styles.kpiVal} style={{ color: 'var(--pf-danger)' }}>
+              {testingMetrics.totalBugsReported}
+            </div>
           </div>
-          <div style={{ backgroundColor: '#1f2937', padding: '14px', borderRadius: '8px' }}>
-            <div style={{ fontSize: '12px', color: '#9ca3af' }}>Bug đã đóng (Closed):</div>
-            <div style={{ fontSize: '20px', fontWeight: 'bold', color: '#10b981' }}>{testingMetrics.closedBugsCount}</div>
+          <div className={styles.kpiCard}>
+            <div className={styles.kpiLabel}>Bug đã đóng (Closed):</div>
+            <div className={styles.kpiVal} style={{ color: 'var(--pf-success)' }}>
+              {testingMetrics.closedBugsCount}
+            </div>
           </div>
-          <div style={{ backgroundColor: '#1f2937', padding: '14px', borderRadius: '8px' }}>
-            <div style={{ fontSize: '12px', color: '#9ca3af' }}>Bug CRITICAL chưa đóng:</div>
-            <div style={{ fontSize: '20px', fontWeight: 'bold', color: testingMetrics.criticalBugsPending === 0 ? '#10b981' : '#ef4444' }}>
+          <div className={styles.kpiCard}>
+            <div className={styles.kpiLabel}>Bug CRITICAL chưa đóng:</div>
+            <div
+              className={styles.kpiVal}
+              style={{
+                color: testingMetrics.criticalBugsPending === 0 ? 'var(--pf-success)' : 'var(--pf-danger)'
+              }}
+            >
               {testingMetrics.criticalBugsPending}
             </div>
           </div>

@@ -1,5 +1,7 @@
 import React from 'react';
 import { Position } from '../../types';
+import styles from './ProjectCertificateCard.module.css';
+import { Award } from 'lucide-react';
 
 interface ProjectCertificateCardProps {
   certificateCode: string; // PF-CERT-YYYY-XXXX
@@ -19,64 +21,53 @@ export const ProjectCertificateCard: React.FC<ProjectCertificateCardProps> = ({
   metricsSummary
 }) => {
   return (
-    <div style={{
-      maxWidth: '560px',
-      margin: '0 auto',
-      backgroundColor: '#0f172a',
-      border: '2px solid #f59e0b',
-      borderRadius: '16px',
-      padding: '32px',
-      textAlign: 'center',
-      position: 'relative',
-      boxShadow: '0 10px 30px rgba(245, 158, 11, 0.2)',
-      backgroundImage: 'radial-gradient(circle at top right, rgba(245, 158, 11, 0.1), transparent)'
-    }}>
+    <div className={styles.card}>
       {/* Seal / Badge */}
-      <div style={{ display: 'inline-flex', width: '56px', height: '56px', borderRadius: '50%', backgroundColor: '#f59e0b', alignItems: 'center', justifyContent: 'center', fontSize: '28px', color: '#000', marginBottom: '16px' }}>
-        🎖️
+      <div className={styles.sealWrap}>
+        <Award size={32} strokeWidth={1.8} />
       </div>
 
-      <div style={{ fontSize: '13px', letterSpacing: '0.15em', color: '#f59e0b', fontWeight: 'bold', textTransform: 'uppercase' }}>
+      <div className={styles.orgHeader}>
         FPT POLYTECHNIC • POLYFACTORY WORKSHOP
       </div>
 
-      <h2 style={{ fontSize: '22px', fontWeight: 'bold', color: '#ffffff', margin: '8px 0 4px 0' }}>
+      <h2 className={styles.title}>
         CHỨNG CHỈ ĐÓNG GÓP DỰ ÁN THỰC CHIẾN
       </h2>
 
-      <p style={{ fontSize: '12px', color: '#94a3b8', margin: '0 0 20px 0' }}>
+      <p className={styles.subTitle}>
         Chứng nhận thành tích hoàn thành dự án xuất sắc theo chuẩn công nghiệp
       </p>
 
       {/* Recipient */}
-      <div style={{ borderTop: '1px solid #334155', borderBottom: '1px solid #334155', padding: '16px 0', margin: '16px 0' }}>
-        <div style={{ fontSize: '13px', color: '#94a3b8' }}>Trao tặng cho:</div>
-        <div style={{ fontSize: '22px', fontWeight: 'bold', color: '#38bdf8', marginTop: '4px' }}>
+      <div className={styles.recipientSection}>
+        <div className={styles.recipientLabel}>Trao tặng cho:</div>
+        <div className={styles.recipientName}>
           {recipientName}
         </div>
-        <div style={{ marginTop: '8px' }}>
-          <span style={{ backgroundColor: '#1e3a8a', color: '#93c5fd', padding: '4px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: 'bold' }}>
-            Công Pháp: {position}
+        <div>
+          <span className={styles.posBadge}>
+            Vị trí chuyên môn: {position}
           </span>
         </div>
       </div>
 
       {/* Project & Metrics */}
-      <div style={{ marginBottom: '20px', fontSize: '13px', color: '#cbd5e1' }}>
-        <div>Dự án: <strong style={{ color: '#ffffff' }}>{projectName}</strong></div>
-        <div style={{ color: '#10b981', marginTop: '4px', fontSize: '12px' }}>{metricsSummary}</div>
+      <div className={styles.metricsSummary}>
+        <div>Dự án: <strong style={{ color: 'var(--pf-text)' }}>{projectName}</strong></div>
+        <div className={styles.metricsHighlight}>{metricsSummary}</div>
       </div>
 
       {/* Footer & Verification Code */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', borderTop: '1px dashed #334155', paddingTop: '16px', fontSize: '11px', color: '#94a3b8' }}>
+      <div className={styles.footer}>
         <div style={{ textAlign: 'left' }}>
           <div>Ngày cấp: {issuedDate}</div>
           <div style={{ marginTop: '2px' }}>Hội đồng Ban Chủ nhiệm Xưởng</div>
         </div>
 
         <div style={{ textAlign: 'right' }}>
-          <div style={{ color: '#cbd5e1' }}>Mã tra cứu xác thực:</div>
-          <div style={{ color: '#f59e0b', fontWeight: 'bold', fontSize: '13px', fontFamily: 'monospace' }}>
+          <div style={{ color: 'var(--pf-text-secondary)' }}>Mã tra cứu xác thực:</div>
+          <div className={styles.certCode}>
             {certificateCode}
           </div>
         </div>

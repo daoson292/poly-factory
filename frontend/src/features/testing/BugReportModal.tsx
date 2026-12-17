@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import styles from './BugReportModal.module.css';
+import { Bug, Image, Paperclip } from 'lucide-react';
 
 interface BugReportModalProps {
   isOpen: boolean;
@@ -40,29 +42,32 @@ export const BugReportModal: React.FC<BugReportModalProps> = ({
   };
 
   return (
-    <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '16px' }}>
-      <div style={{ width: '100%', maxWidth: '520px', backgroundColor: '#111827', border: '1px solid #ef4444', borderRadius: '12px', padding: '24px' }}>
-        <h3 style={{ margin: '0 0 14px 0', fontSize: '17px', color: '#fca5a5' }}>🐛 Báo Cáo Lỗi Mới (Bug Report)</h3>
+    <div className={styles.backdrop} onClick={onClose}>
+      <div className={styles.modal} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+        <div className={styles.titleRow}>
+          <Bug size={18} strokeWidth={1.8} color="var(--pf-danger)" />
+          <h3 className={styles.title}>Báo Cáo Lỗi Mới (Bug Report)</h3>
+        </div>
 
         <form onSubmit={handleSubmit}>
-          <div style={{ marginBottom: '14px' }}>
-            <label style={{ display: 'block', fontSize: '12px', color: '#cbd5e1', marginBottom: '6px' }}>Tiêu đề lỗi</label>
+          <div className={styles.fieldGroup}>
+            <label className={styles.label}>Tiêu đề lỗi</label>
             <input
               type="text"
               required
               placeholder="Lỗi màn hình trắng khi tải báo cáo Excel..."
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              style={{ width: '100%', boxSizing: 'border-box', padding: '10px', borderRadius: '6px', border: '1px solid #374151', backgroundColor: '#1e293b', color: '#ffffff', fontSize: '13px' }}
+              className={styles.input}
             />
           </div>
 
-          <div style={{ marginBottom: '14px' }}>
-            <label style={{ display: 'block', fontSize: '12px', color: '#cbd5e1', marginBottom: '6px' }}>Mức độ nghiêm trọng (Severity)</label>
+          <div className={styles.fieldGroup}>
+            <label className={styles.label}>Mức độ nghiêm trọng (Severity)</label>
             <select
               value={severity}
               onChange={(e) => setSeverity(e.target.value)}
-              style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #374151', backgroundColor: '#1e293b', color: '#ffffff', fontSize: '13px' }}
+              className={styles.input}
             >
               <option value="CRITICAL">CRITICAL (Chặn dòng / Sập hệ thống / Crash)</option>
               <option value="HIGH">HIGH (Mất chức năng chính / Sai dữ liệu)</option>
@@ -71,56 +76,57 @@ export const BugReportModal: React.FC<BugReportModalProps> = ({
             </select>
           </div>
 
-          <div style={{ marginBottom: '16px' }}>
-            <label style={{ display: 'block', fontSize: '12px', color: '#cbd5e1', marginBottom: '6px' }}>Các bước tái hiện & Chi tiết</label>
+          <div className={styles.fieldGroup}>
+            <label className={styles.label}>Các bước tái hiện & Chi tiết</label>
             <textarea
               rows={4}
               required
               placeholder="1. Vào mục Lịch 6 ca...&#10;2. Bấm nút đăng ký ca 2...&#10;3. Quan sát thông báo lỗi..."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              style={{ width: '100%', boxSizing: 'border-box', padding: '10px', borderRadius: '6px', border: '1px solid #374151', backgroundColor: '#1e293b', color: '#ffffff', fontSize: '13px' }}
+              className={styles.input}
             />
           </div>
 
           {/* Image Attachments */}
-          <div style={{ marginBottom: '16px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-              <label style={{ fontSize: '12px', color: '#cbd5e1' }}>Ảnh bằng chứng (tối đa 3 ảnh, ≤ 2MB/ảnh):</label>
+          <div className={styles.fieldGroup}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+              <label className={styles.label} style={{ marginBottom: 0 }}>
+                Ảnh bằng chứng (tối đa 3 ảnh, ≤ 2MB/ảnh):
+              </label>
               <button
                 type="button"
                 onClick={handleAddSimulatedImage}
-                style={{ padding: '3px 8px', fontSize: '11px', backgroundColor: '#374151', color: '#38bdf8', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
+                className={styles.attachBtn}
               >
-                + Đính Kèm Ảnh
+                <Paperclip size={12} strokeWidth={1.8} />
+                <span>Đính Kèm Ảnh</span>
               </button>
             </div>
 
-            {errorMsg && <div style={{ color: '#ef4444', fontSize: '11px', marginBottom: '6px' }}>{errorMsg}</div>}
+            {errorMsg && (
+              <div style={{ color: 'var(--pf-danger)', fontSize: 11, marginBottom: 6 }}>
+                {errorMsg}
+              </div>
+            )}
 
-            <div style={{ display: 'flex', gap: '8px' }}>
-              {images.map((img, idx) => (
-                <div key={idx} style={{ backgroundColor: '#1f2937', padding: '6px 10px', borderRadius: '4px', fontSize: '11px', color: '#9ca3af' }}>
-                  🖼️ Ảnh {idx + 1}
+            <div style={{ display: 'flex', gap: 8 }}>
+              {images.map((_img, idx) => (
+                <div key={idx} className={styles.imageChip}>
+                  <Image size={12} strokeWidth={1.8} />
+                  <span>Ảnh {idx + 1}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', borderTop: '1px solid #1f2937', paddingTop: '16px' }}>
-            <button
-              type="button"
-              onClick={onClose}
-              style={{ padding: '8px 14px', borderRadius: '6px', border: '1px solid #4b5563', backgroundColor: 'transparent', color: '#9ca3af', cursor: 'pointer' }}
-            >
+          <div className={styles.footerActions}>
+            <button type="button" onClick={onClose} className={styles.cancelBtn}>
               Hủy
             </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              style={{ padding: '8px 16px', borderRadius: '6px', border: 'none', backgroundColor: '#ef4444', color: '#ffffff', fontWeight: 'bold', cursor: 'pointer' }}
-            >
-              {isSubmitting ? 'Đang tạo...' : 'Gửi Báo Cáo Bug (+10 EXP)'}
+            <button type="submit" disabled={isSubmitting} className={styles.submitBtn}>
+              <Bug size={14} strokeWidth={1.8} />
+              <span>{isSubmitting ? 'Đang tạo...' : 'Gửi Báo Cáo Bug (+10 EXP)'}</span>
             </button>
           </div>
         </form>

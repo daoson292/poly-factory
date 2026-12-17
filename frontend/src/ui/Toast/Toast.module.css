@@ -1,0 +1,96 @@
+.toastContainer {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: var(--pf-z-toast);
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: var(--pf-space-8);
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.toast {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pf-space-8);
+  max-width: calc(100vw - 32px);
+  padding: 10px 16px;
+  border: 1px solid var(--pf-border-strong);
+  border-radius: var(--pf-radius-full);
+  background: var(--pf-text);
+  color: var(--pf-surface);
+  font-family: var(--pf-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  box-shadow: var(--pf-shadow-md);
+  animation: toastIn 180ms var(--pf-ease-standard);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.iconSuccess {
+  color: var(--pf-success);
+}
+
+.iconError {
+  color: var(--pf-danger);
+}
+
+.iconInfo {
+  color: var(--pf-info);
+}
+
+.message {
+  line-height: 1.4;
+}
+
+.undoButton {
+  background: none;
+  border: none;
+  padding: 0 4px;
+  color: var(--pf-primary);
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.closeButton {
+  display: grid;
+  place-items: center;
+  background: none;
+  border: none;
+  padding: 2px;
+  color: var(--pf-surface);
+  opacity: 0.7;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+.closeButton:hover {
+  opacity: 1;
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 900px) {
+  .toastContainer {
+    bottom: calc(var(--pf-bottomnav-height) + 16px + env(safe-area-inset-bottom, 0px));
+  }
+}

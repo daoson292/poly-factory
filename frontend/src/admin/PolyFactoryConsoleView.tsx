@@ -1,4 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
+import styles from './PolyFactoryConsoleView.module.css';
+import {
+  Terminal,
+  Plus,
+  AlertTriangle,
+  XCircle,
+  Trash2
+} from 'lucide-react';
+
+import { maskSensitiveCredentials } from './console-mask';
+export { maskSensitiveCredentials };
 
 interface LogLine {
   id: string;
@@ -29,7 +40,7 @@ export const PolyFactoryConsoleView: React.FC<PolyFactoryConsoleViewProps> = ({
         id: `log_${Date.now()}_${Math.random()}`,
         timestamp: new Date().toLocaleTimeString(),
         level,
-        message: msg
+        message: maskSensitiveCredentials(msg)
       }
     ]);
   };
@@ -37,71 +48,69 @@ export const PolyFactoryConsoleView: React.FC<PolyFactoryConsoleViewProps> = ({
   const getLevelColor = (level: 'INFO' | 'WARN' | 'ERROR') => {
     switch (level) {
       case 'INFO':
-        return '#4ade80'; // Success green
+        return 'var(--pf-success)';
       case 'WARN':
-        return '#facc15'; // Warning amber
+        return 'var(--pf-warning)';
       case 'ERROR':
-        return '#f87171'; // Error red
+        return 'var(--pf-danger)';
     }
   };
 
   return (
-    <div style={{ backgroundColor: '#090d16', border: '1px solid #1e293b', borderRadius: '12px', padding: '20px', display: 'flex', flexDirection: 'column', height: '600px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ fontSize: '18px' }}>💻</span>
-          <h3 style={{ margin: 0, fontSize: '16px', color: '#ffffff', fontFamily: 'monospace' }}>
+    <div className={styles.container}>
+      <div className={styles.header}>
+        <div className={styles.titleArea}>
+          <Terminal size={18} strokeWidth={1.8} color="var(--pf-admin-cyan, #0e7490)" />
+          <h3 className={styles.title}>
             POLYFACTORY CONSOLE (WS: /ws/console)
           </h3>
         </div>
-        <div style={{ display: 'flex', gap: '8px' }}>
+        <div className={styles.btnGroup}>
           <button
-            onClick={() => addSimulatedLog('INFO', '[TOTP] Session QR P407 rotated successfully.')}
-            style={{ padding: '4px 10px', fontSize: '11px', backgroundColor: '#14532d', color: '#86efac', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
+            onClick={() => addSimulatedLog('INFO', '[TOTP] Session QR P407 rotated successfully. Bearer token=eyJhbGciOiJIUzI1NiJ9.sondao.sig')}
+            className={`${styles.btnAction} ${styles.btnInfo}`}
           >
-            + Info
+            <Plus size={12} strokeWidth={1.8} />
+            <span>+ Info</span>
           </button>
           <button
-            onClick={() => addSimulatedLog('WARN', '[GPS] Check-in distance 162m exceeds 150m threshold.')}
-            style={{ padding: '4px 10px', fontSize: '11px', backgroundColor: '#713f12', color: '#fef08a', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
+            onClick={() => addSimulatedLog('WARN', '[GPS] Check-in distance 162m exceeds 150m threshold (secret_key=xyz987).')}
+            className={`${styles.btnAction} ${styles.btnWarn}`}
           >
-            + Warn
+            <AlertTriangle size={12} strokeWidth={1.8} />
+            <span>+ Warn</span>
           </button>
           <button
-            onClick={() => addSimulatedLog('ERROR', '[AUTH] E-polyfactory-001: Email not in whitelist.')}
-            style={{ padding: '4px 10px', fontSize: '11px', backgroundColor: '#7f1d1d', color: '#fca5a5', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
+            onClick={() => addSimulatedLog('ERROR', '[AUTH] E-polyfactory-001: Email not in whitelist with password=MySecret123.')}
+            className={`${styles.btnAction} ${styles.btnError}`}
           >
-            + Error
+            <XCircle size={12} strokeWidth={1.8} />
+            <span>+ Error</span>
           </button>
           <button
             onClick={() => setLogs([])}
-            style={{ padding: '4px 10px', fontSize: '11px', backgroundColor: '#374151', color: '#cbd5e1', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
+            className={`${styles.btnAction} ${styles.btnClear}`}
           >
-            Clear
+            <Trash2 size={12} strokeWidth={1.8} />
+            <span>Clear</span>
           </button>
         </div>
       </div>
 
       {/* Terminal Output Area */}
-      <div style={{
-        flex: 1,
-        backgroundColor: '#020617',
-        border: '1px solid #1e293b',
-        borderRadius: '8px',
-        padding: '16px',
-        fontFamily: 'Consolas, "Fira Code", monospace',
-        fontSize: '13px',
-        lineHeight: 1.6,
-        overflowY: 'auto'
-      }}>
+      <div className={styles.terminalBox}>
         {logs.length === 0 ? (
-          <div style={{ color: '#475569' }}>Connected to /ws/console. Listening for server events...</div>
+          <div className={styles.emptyText}>
+            Connected to /ws/console. Listening for server events with credential masking enabled...
+          </div>
         ) : (
           logs.map((log) => (
-            <div key={log.id} style={{ display: 'flex', gap: '10px' }}>
-              <span style={{ color: '#64748b' }}>[{log.timestamp}]</span>
-              <span style={{ color: getLevelColor(log.level), fontWeight: 'bold' }}>[{log.level}]</span>
-              <span style={{ color: '#f1f5f9' }}>{log.message}</span>
+            <div key={log.id} className={styles.logRow}>
+              <span className={styles.timestamp}>[{log.timestamp}]</span>
+              <span className={styles.levelTag} style={{ color: getLevelColor(log.level) }}>
+                [{log.level}]
+              </span>
+              <span className={styles.logMsg}>{maskSensitiveCredentials(log.message)}</span>
             </div>
           ))
         )}
@@ -110,4 +119,3 @@ export const PolyFactoryConsoleView: React.FC<PolyFactoryConsoleViewProps> = ({
     </div>
   );
 };
-

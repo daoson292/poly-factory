@@ -1,0 +1,394 @@
+.container {
+  background: var(--pf-surface);
+  border-radius: var(--pf-radius-lg, 12px);
+  border: 1px solid var(--pf-border);
+  padding: var(--pf-card-pad, 18px);
+  display: flex;
+  flex-direction: column;
+  height: 700px;
+  box-shadow: var(--pf-shadow-sm);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--pf-space-12, 12px);
+  flex-wrap: wrap;
+  gap: var(--pf-space-10, 10px);
+}
+
+.titleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.titleRow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pf-space-8, 8px);
+}
+
+.titleRow h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--pf-text);
+  letter-spacing: var(--pf-tracking-h3, -0.02em);
+}
+
+.subtitle {
+  font-size: 12px;
+  color: var(--pf-text-muted);
+  font-family: var(--pf-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.closeRunBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pf-space-6, 6px);
+  padding: 8px 16px;
+  border: none;
+  border-radius: var(--pf-radius-control, 9px);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--pf-duration-base, 160ms);
+}
+
+.closeRunBtnComplete {
+  background: var(--pf-success);
+  color: var(--pf-on-primary, #ffffff);
+  cursor: pointer;
+  box-shadow: var(--pf-shadow-sm);
+}
+
+.closeRunBtnComplete:hover {
+  filter: brightness(1.08);
+}
+
+.closeRunBtnDisabled {
+  background: var(--pf-surface-3);
+  color: var(--pf-text-faint);
+  cursor: not-allowed;
+  border: 1px solid var(--pf-border);
+}
+
+.progressBarTrack {
+  width: 100%;
+  height: 6px;
+  background: var(--pf-surface-3);
+  border-radius: var(--pf-radius-full, 999px);
+  margin-bottom: var(--pf-space-16, 16px);
+  overflow: hidden;
+}
+
+.progressBarFill {
+  height: 100%;
+  background: var(--pf-success);
+  transition: width var(--pf-duration-slow, 220ms) var(--pf-ease-standard);
+  border-radius: inherit;
+}
+
+/* Split-View Layout */
+.splitView {
+  display: flex;
+  flex: 1;
+  gap: var(--pf-space-16, 16px);
+  min-height: 0;
+}
+
+/* Left Column */
+.leftCol {
+  width: 330px;
+  background: var(--pf-surface-2);
+  border: 1px solid var(--pf-border);
+  border-radius: var(--pf-radius-md, 10px);
+  padding: var(--pf-space-12, 12px);
+  display: flex;
+  flex-direction: column;
+}
+
+.filterPills {
+  display: flex;
+  gap: var(--pf-space-4, 4px);
+  margin-bottom: var(--pf-space-10, 10px);
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.pillBtn {
+  padding: 4px 8px;
+  border-radius: var(--pf-radius-xs, 6px);
+  border: 1px solid var(--pf-border);
+  background: var(--pf-surface);
+  color: var(--pf-text-secondary);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all var(--pf-duration-fast, 120ms);
+}
+
+.pillBtnActive {
+  background: var(--pf-primary);
+  color: var(--pf-on-primary, #ffffff);
+  border-color: var(--pf-primary);
+  font-weight: 600;
+}
+
+.casesList {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pf-space-6, 6px);
+}
+
+.caseItem {
+  background: var(--pf-surface);
+  border: 1px solid var(--pf-border);
+  padding: 8px 10px;
+  border-radius: var(--pf-radius-xs, 6px);
+  cursor: pointer;
+  font-size: 12px;
+  transition: all var(--pf-duration-fast, 120ms);
+}
+
+.caseItem:hover {
+  border-color: var(--pf-border-strong);
+  background: var(--pf-surface-3);
+}
+
+.caseItemActive {
+  background: var(--pf-primary-soft);
+  border-color: var(--pf-primary);
+}
+
+.caseItemCode {
+  font-family: var(--pf-font-mono);
+  font-weight: 700;
+  font-size: 11px;
+  color: var(--pf-text);
+  margin-bottom: 2px;
+}
+
+.caseItemTitle {
+  color: var(--pf-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+}
+
+/* Right Column */
+.rightCol {
+  flex: 1;
+  background: var(--pf-surface-2);
+  border: 1px solid var(--pf-border);
+  border-radius: var(--pf-radius-md, 10px);
+  padding: var(--pf-space-16, 16px);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.caseHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: var(--pf-space-12, 12px);
+  gap: var(--pf-space-8, 8px);
+}
+
+.caseCode {
+  font-family: var(--pf-font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--pf-primary);
+}
+
+.caseTitle {
+  margin: 2px 0 0 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--pf-text);
+}
+
+.statusBadge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: var(--pf-radius-xs, 6px);
+  text-transform: uppercase;
+  font-family: var(--pf-font-mono);
+}
+
+.stepsSection {
+  flex: 1;
+  margin-bottom: var(--pf-space-16, 16px);
+}
+
+.stepsTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pf-text);
+  margin-bottom: var(--pf-space-8, 8px);
+}
+
+.stepsList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pf-space-8, 8px);
+}
+
+.stepCard {
+  background: var(--pf-surface);
+  border: 1px solid var(--pf-border);
+  padding: 10px 12px;
+  border-radius: var(--pf-radius-sm, 8px);
+  font-size: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--pf-space-10, 10px);
+}
+
+.stepAction {
+  color: var(--pf-text);
+  font-weight: 500;
+}
+
+.stepExpected {
+  color: var(--pf-text-muted);
+  margin-top: 2px;
+}
+
+.reportBugBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  background: var(--pf-danger-soft);
+  color: var(--pf-danger);
+  border: 1px solid var(--pf-danger);
+  border-radius: var(--pf-radius-xs, 6px);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all var(--pf-duration-fast, 120ms);
+}
+
+.reportBugBtn:hover {
+  background: var(--pf-danger);
+  color: #ffffff;
+}
+
+.actualResultGroup {
+  margin-bottom: var(--pf-space-14, 14px);
+}
+
+.actualResultLabel {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--pf-text);
+  margin-bottom: var(--pf-space-4, 4px);
+}
+
+.actualResultInput {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border-radius: var(--pf-radius-control, 9px);
+  border: 1px solid var(--pf-border-strong);
+  background: var(--pf-surface);
+  color: var(--pf-text);
+  font-size: 13px;
+  font-family: var(--pf-font-sans);
+  transition: border-color var(--pf-duration-fast, 120ms);
+}
+
+.actualResultInput:focus {
+  outline: none;
+  border-color: var(--pf-primary);
+  box-shadow: 0 0 0 2px var(--pf-focus-ring);
+}
+
+.evalButtonGroup {
+  display: flex;
+  gap: var(--pf-space-8, 8px);
+  border-top: 1px solid var(--pf-border);
+  padding-top: var(--pf-space-14, 14px);
+}
+
+.evalBtn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px;
+  border: none;
+  border-radius: var(--pf-radius-control, 9px);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all var(--pf-duration-fast, 120ms);
+}
+
+.evalBtn:active {
+  transform: translateY(0.5px);
+}
+
+.evalPassed {
+  background: var(--pf-success-soft);
+  color: var(--pf-success);
+  border: 1px solid var(--pf-success);
+}
+.evalPassed:hover {
+  background: var(--pf-success);
+  color: #ffffff;
+}
+
+.evalFailed {
+  background: var(--pf-danger-soft);
+  color: var(--pf-danger);
+  border: 1px solid var(--pf-danger);
+}
+.evalFailed:hover {
+  background: var(--pf-danger);
+  color: #ffffff;
+}
+
+.evalBlocked {
+  background: var(--pf-warning-soft);
+  color: var(--pf-warning);
+  border: 1px solid var(--pf-warning);
+}
+.evalBlocked:hover {
+  background: var(--pf-warning);
+  color: #ffffff;
+}
+
+.evalSkipped {
+  background: var(--pf-surface-3);
+  color: var(--pf-text-secondary);
+  border: 1px solid var(--pf-border);
+}
+.evalSkipped:hover {
+  background: var(--pf-border-strong);
+  color: var(--pf-text);
+}
+
+.emptySelection {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--pf-text-muted);
+  font-size: 13px;
+}

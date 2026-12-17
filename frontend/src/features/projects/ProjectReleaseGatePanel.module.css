@@ -1,0 +1,158 @@
+.container {
+  background: var(--pf-surface);
+  border-radius: var(--pf-radius-lg, 12px);
+  border: 1px solid var(--pf-border);
+  padding: 24px;
+  box-shadow: var(--pf-shadow-sm);
+}
+
+.topHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: var(--pf-space-16, 16px);
+}
+
+.titleArea h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--pf-text);
+  letter-spacing: var(--pf-tracking-h3, -0.02em);
+}
+
+.titleArea p {
+  margin: var(--pf-space-4, 4px) 0 0 0;
+  font-size: 13px;
+  color: var(--pf-text-muted);
+}
+
+.resultMsg {
+  background: var(--pf-success-soft);
+  color: var(--pf-success);
+  border: 1px solid var(--pf-success);
+  padding: 12px 16px;
+  border-radius: var(--pf-radius-sm, 8px);
+  font-size: 14px;
+  margin-bottom: var(--pf-space-16, 16px);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-bottom: var(--pf-space-24, 24px);
+}
+
+.metricCard {
+  background: var(--pf-surface-2);
+  border: 1px solid var(--pf-border);
+  padding: 14px 16px;
+  border-radius: var(--pf-radius-sm, 8px);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.metricLabel {
+  font-size: 12px;
+  color: var(--pf-text-muted);
+}
+
+.metricValue {
+  font-size: 20px;
+  font-weight: 700;
+  font-family: var(--pf-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.actionArea {
+  border-top: 1px solid var(--pf-border);
+  padding-top: var(--pf-space-16, 16px);
+}
+
+.completeBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  background: var(--pf-success);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--pf-radius-control, 9px);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--pf-shadow-sm);
+  transition: all var(--pf-duration-fast, 120ms);
+}
+
+.completeBtn:hover {
+  filter: brightness(1.08);
+}
+
+.blockingNotice {
+  color: var(--pf-danger);
+  font-size: 13px;
+  margin-bottom: 12px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.overrideCard {
+  background: var(--pf-surface-2);
+  border: 1px solid var(--pf-border-strong);
+  border-radius: var(--pf-radius-sm, 8px);
+  padding: 16px;
+  max-width: 540px;
+}
+
+.overrideTitle {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--pf-warning);
+  display: block;
+  margin-bottom: 8px;
+}
+
+.overrideInput {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border-radius: var(--pf-radius-control, 9px);
+  border: 1px solid var(--pf-border-strong);
+  background: var(--pf-surface);
+  color: var(--pf-text);
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+.overrideInput:focus {
+  outline: none;
+  border-color: var(--pf-primary);
+  box-shadow: 0 0 0 2px var(--pf-focus-ring);
+}
+
+.overrideBtn {
+  padding: 8px 16px;
+  background: var(--pf-warning);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--pf-radius-control, 9px);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--pf-duration-fast, 120ms);
+}
+
+.overrideBtn:disabled {
+  background: var(--pf-surface-3);
+  color: var(--pf-text-faint);
+  cursor: not-allowed;
+}
