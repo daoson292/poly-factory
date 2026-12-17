@@ -1,58 +1,74 @@
-import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
-import { EventEmitterModule } from '@nestjs/event-emitter';
-
-// Database
-import { PrismaService } from './database/prisma.service';
-
-// 17 Phân hệ Modular Monolith (M01 -> M17)
-import { AuthModule } from './modules/auth/auth.module';
-import { PolyPermsModule } from './modules/polyperms/polyperms.module';
-import { TeamsModule } from './modules/teams/teams.module';
-import { RoomsModule } from './modules/rooms/rooms.module';
-import { SchedulesModule } from './modules/schedules/schedules.module';
+import { Controller, Get, Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { APP_FILTER, APP_GUARD } from '@nestjs/core';
+import { JwtModule } from '@nestjs/jwt';
+import { CommonModule } from './common/common.module';
+import { Public } from './common/decorators/auth.decorators';
+import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
+import {
+  AlumniReadOnlyGuard,
+  JwtAuthGuard,
+  PolyPermsGuard,
+} from './common/guards/auth-and-perms.guards';
+import { PrismaModule } from './database/prisma.module';
+import { MailModule } from './mail/mail.module';
+import { AdminModule } from './modules/admin/admin.module';
+import { AnnouncementsModule } from './modules/announcements/announcements.module';
 import { AttendanceModule } from './modules/attendance/attendance.module';
-import { TicketsModule } from './modules/tickets/tickets.module';
-import { ReportsModule } from './modules/reports/reports.module';
-import { TrainingModule } from './modules/training/training.module';
+import { AuthModule } from './modules/auth/auth.module';
 import { ProjectsModule } from './modules/projects/projects.module';
+import { RoomsModule } from './modules/rooms/rooms.module';
+import { ShiftsModule } from './modules/shifts/shifts.module';
+import { StatsModule } from './modules/stats/stats.module';
 import { TestingModule } from './modules/testing/testing.module';
-import { GamificationModule } from './modules/gamification/gamification.module';
-import { NotificationsModule } from './modules/notifications/notifications.module';
-import { EmailModule } from './modules/email/email.module';
-import { DuolingoRemindersModule } from './modules/duolingo-reminders/duolingo-reminders.module';
-import { AdminPortalModule } from './modules/admin-portal/admin-portal.module';
-import { ZaloMiniAppModule } from './modules/zalo-miniapp/zalo-miniapp.module';
+import { TrainingModule } from './modules/training/training.module';
+import { UsersModule } from './modules/users/users.module';
+import { RealtimeModule } from './realtime/realtime.module';
+
+@Controller('health')
+class HealthController {
+  @Public()
+  @Get()
+  check() {
+    return { status: 'ok', service: 'PolyFactory Backend v2', timestamp: new Date().toISOString() };
+  }
+}
 
 @Module({
   imports: [
-    // Global Config & In-Memory Event Bus
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: '.env',
     }),
-    EventEmitterModule.forRoot(),
-
-    // 17 Phân hệ
+    JwtModule.registerAsync({
+      global: true,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        secret: config.get<string>('JWT_SECRET') || 'dev_jwt_secret_polyfactory_2026',
+      }),
+    }),
+    PrismaModule,
+    CommonModule,
+    MailModule,
+    RealtimeModule,
     AuthModule,
-    PolyPermsModule,
-    TeamsModule,
+    UsersModule,
     RoomsModule,
-    SchedulesModule,
+    AnnouncementsModule,
+    ShiftsModule,
     AttendanceModule,
-    TicketsModule,
-    ReportsModule,
     TrainingModule,
     ProjectsModule,
     TestingModule,
-    GamificationModule,
-    NotificationsModule,
-    EmailModule,
-    DuolingoRemindersModule,
-    AdminPortalModule,
-    ZaloMiniAppModule,
+    StatsModule,
+    AdminModule,
   ],
-  providers: [PrismaService],
-  exports: [PrismaService],
+  controllers: [HealthController],
+  providers: [
+    { provide: APP_FILTER, useClass: AllExceptionsFilter },
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
+    { provide: APP_GUARD, useClass: AlumniReadOnlyGuard },
+    { provide: APP_GUARD, useClass: PolyPermsGuard },
+  ],
 })
 export class AppModule {}
